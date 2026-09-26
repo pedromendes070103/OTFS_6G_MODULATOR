@@ -1,25 +1,9 @@
-hub = [novo_modelo, '/Vitis Model Composer Hub'];
-subsystems = {
-    [novo_modelo, '/LFSR_Tx'], ...
-    [novo_modelo, '/QAM_Mapper'], ...
-    [novo_modelo, '/OTFS_Tx']
-};
-nome_pastas_ips = {'IP_LFSR', 'IP_QAM', 'IP_OTFS'};
-
-% Export destination: OTFS_Clean/IPS/QAM4096/<IP_LFSR|IP_QAM|IP_OTFS>
-raiz_exportacao = strrep(fullfile(raiz_projeto, 'IPS', 'QAM4096'), '\', '/');
-
+% Requires the Hub configuration done in main_OTFS_pipeline_4096.m BEFORE the simulation (hub, subsystems,
+% nome_pastas_ips, raiz_exportacao, T_fpga_str, T_Sim_str, stopTime_original); the clock periods and the export
+% folders are already set on the Hub, so this script only isolates one block at a time and generates it.
 fprintf('\n=== Starting the automatic IP export flow (isolated mode) ===\n');
-fprintf('DEBUG: raiz_projeto = "%s"\n', raiz_projeto);
-fprintf('DEBUG: raiz_exportacao = "%s"\n', raiz_exportacao);
+fprintf('raiz_exportacao = "%s"\n', raiz_exportacao);
 
-% Clock periods the HDL Coder workflow config needs - previously only set by
-% vitis_update.m, which this pipeline no longer calls (SelectHardware itself
-% is assumed already configured on the model)
-T_fpga_str = sprintf('%.16e', T_fpga);
-T_Sim_str = sprintf('%.16e', T_sim);
-
-stopTime_original = '0.0006';
 set_param(novo_modelo, 'StopTime', '0');
 
 %% Comment out simulation-only validation taps before HDL generation (auto-restored after)
@@ -69,14 +53,6 @@ try
                 vmchub_set_param(hub, sub_aux, 'SelectSubsystem', 0);
             end
         end
-
-        pasta_final_ip = sprintf('%s/%s', raiz_exportacao, nome_pastas_ips{i});
-        fprintf('   DEBUG: pasta_final_ip = "%s" (isfolder: %d)\n', pasta_final_ip, isfolder(pasta_final_ip));
-        vmchub_set_param(hub, sub_alvo, 'ExportDirectory', pasta_final_ip);
-        vmchub_set_param(hub, sub_alvo, 'TargetDirectory', pasta_final_ip);
-        vmchub_set_param(hub, sub_alvo, 'PerformAnalysis', 'None');
-        vmchub_set_param(hub, sub_alvo, 'FPGAClockPeriod', T_fpga_str);
-        vmchub_set_param(hub, sub_alvo, 'SimulinkSystemPeriod', T_Sim_str);
 
         fprintf('   Updating the diagram for block %s...\n', nome_limpo_sub);
         set_param(novo_modelo, 'SimulationCommand', 'update');

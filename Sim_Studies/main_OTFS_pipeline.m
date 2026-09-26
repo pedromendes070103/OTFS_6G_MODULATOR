@@ -71,6 +71,21 @@ set_param(novo_modelo, 'StopTime', '0.0006');
 T_fpga_str = sprintf('%.16e', T_fpga);
 T_Sim_str = sprintf('%.16e', T_sim);
 
+% The Hub only accepts OTFS_Tx as a valid subsystem while the simulation-only taps of Mem_DD (OR, Delay, a
+% To Workspace sink; not synthesizable) are commented out. They are commented out for the configuration and
+% restored right after it (the Hub settings stay), because the validation simulation below needs them.
+mem_dd_path = [novo_modelo, '/OTFS_Tx/Mem_DD'];
+tap_names = {'OR', 'Delay', 'To Workspace15'};
+tap_blocks = {};
+for b = 1:numel(tap_names)
+    if ~isempty(find_system(mem_dd_path, 'SearchDepth', 1, 'Name', tap_names{b}))
+        tap_blocks{end+1} = [mem_dd_path, '/', tap_names{b}]; %#ok<SAGROW>
+    else
+        fprintf('   Warning: simulation tap "%s/%s" not found - skipping it.\n', mem_dd_path, tap_names{b});
+    end
+end
+for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'on'); end
+
     for i = 1:length(subsystems)
         sub_alvo = subsystems{i};
         [~, nome_limpo_sub] = fileparts(sub_alvo);
@@ -96,6 +111,8 @@ T_Sim_str = sprintf('%.16e', T_sim);
         vmchub_set_param(hub, sub_alvo, 'SimulinkSystemPeriod', T_Sim_str);
 
     end 
+
+for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'off'); end   % taps back on for the simulation
 
 %% Theoretical reference signal (see Teo_Studies/generate_otfs_reference_signal.m)
 % Pdd (the pilot grid) already comes from main_calc - reuse it so the theory

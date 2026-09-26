@@ -41,7 +41,7 @@ Results that can be compared with the thesis were reproduced: `gen_thesis_figs` 
 
 | Script | Why |
 |---|---|
-| `Sim_Studies/main_OTFS_pipeline`, `QAM_4096/Sim_Studies/main_OTFS_pipeline_4096` | Need Simulink, Vitis Model Composer and Vivado. Only the path handling was changed (repository root from `otfs_root`, no hard-coded folder, figures through `otfs_figpath`) |
+| `Sim_Studies/main_OTFS_pipeline`, `QAM_4096/Sim_Studies/main_OTFS_pipeline_4096` | Run with Model Composer 2025.1 / Vivado 2024.2 up to the end of the **Hub configuration** (which now comes before the simulation), for both models: OK. The simulation that follows failed here before reaching the validation, in the Vivado xsim co-simulation of the FFT block ("Spawn failed: Broken pipe"), also with the plain, unmodified model and in a `-nodesktop` session, so the validation, the figures and the IP export were not run. Run each pipeline once from the MATLAB desktop |
 | `Sim_Studies/BER_SNR_Simulink`, `QAM_4096/Sim_Studies/BER_SNR_Simulink_4096`, `scripts/*`, `QAM_4096/scripts/*` | Need the workspace of the pipeline above |
 | `ILA/03092026/ILA_matlab_error` | Needs `txOut_f` / `txOut_complex_DAC` from the Simulink pipeline |
 | `Automation/vitis_autom` | Needs Vitis and a Vivado project folder |

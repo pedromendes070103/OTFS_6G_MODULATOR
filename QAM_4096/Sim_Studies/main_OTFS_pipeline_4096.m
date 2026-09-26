@@ -40,6 +40,68 @@ open_system(caminho_ficheiro_slx);
 %% Compute the derived hardware/theory variables (4096-QAM LUT, pilot ROM, LFSR seeds)
 main_calc;
 
+%% Configure the Model Composer Hub, one block at a time, in isolation
+% This has to run BEFORE the simulation: it sets the FPGA clock period and the Simulink system
+% period of the Hub (from f_block / T_fpga / T_sim above) so that they match the blocks of the
+% model. It also chooses the export folder from B_MHz and defines hub, subsystems, nome_pastas_ips,
+% raiz_exportacao, T_fpga_str, T_Sim_str and stopTime_original, which scripts/generate_IP.m uses
+% when the IPs are exported at the end.
+hub = [novo_modelo, '/Vitis Model Composer Hub'];
+subsystems = {
+    [novo_modelo, '/LFSR_Tx'], ...
+    [novo_modelo, '/QAM_Mapper'], ...
+    [novo_modelo, '/OTFS_Tx']
+};
+nome_pastas_ips = {'IP_LFSR', 'IP_QAM', 'IP_OTFS'};
+
+% Export folder by bandwidth: IPS/QAM4096 for the base 153.6 MHz build, IPS/QAM4096/B<MHz> for any other
+% bandwidth. Kept deliberately simple; it can be made more general later.
+if abs(B_MHz - 153.6) < 1e-6
+    raiz_exportacao = strrep(fullfile(raiz_projeto, 'IPS', 'QAM4096'), '\', '/');
+else
+    raiz_exportacao = strrep(fullfile(raiz_projeto, 'IPS', 'QAM4096', sprintf('B%d', round(B_MHz))), '\', '/');
+end
+
+T_fpga_str = sprintf('%.16e', T_fpga);
+T_Sim_str = sprintf('%.16e', T_sim);
+stopTime_original = '0.0006';
+
+% The Hub only accepts OTFS_Tx as a valid subsystem while the simulation-only taps of Mem_DD (OR, Delay, a
+% To Workspace sink; not synthesizable) are commented out. They are commented out for the configuration and
+% restored right after it (the Hub settings stay), because the validation simulation below needs them.
+mem_dd_path = [novo_modelo, '/OTFS_Tx/Mem_DD'];
+tap_names = {'OR', 'Delay', 'To Workspace15'};
+tap_blocks = {};
+for b = 1:numel(tap_names)
+    if ~isempty(find_system(mem_dd_path, 'SearchDepth', 1, 'Name', tap_names{b}))
+        tap_blocks{end+1} = [mem_dd_path, '/', tap_names{b}]; %#ok<SAGROW>
+    else
+        fprintf('   Warning: simulation tap "%s/%s" not found - skipping it.\n', mem_dd_path, tap_names{b});
+    end
+end
+for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'on'); end
+
+for i = 1:length(subsystems)
+    sub_alvo = subsystems{i};
+    [~, nome_limpo_sub] = fileparts(sub_alvo);
+    fprintf('\n-> Configuring the Hub for block: %s...\n', nome_limpo_sub);
+
+    % Isolate this node: only the current subsystem is selected for generation
+    for j = 1:length(subsystems)
+        vmchub_set_param(hub, subsystems{j}, 'SelectSubsystem', double(i == j));
+    end
+
+    pasta_final_ip = sprintf('%s/%s', raiz_exportacao, nome_pastas_ips{i});
+    fprintf('   pasta_final_ip = "%s"\n', pasta_final_ip);
+    vmchub_set_param(hub, sub_alvo, 'ExportDirectory', pasta_final_ip);
+    vmchub_set_param(hub, sub_alvo, 'TargetDirectory', pasta_final_ip);
+    vmchub_set_param(hub, sub_alvo, 'PerformAnalysis', 'None');
+    vmchub_set_param(hub, sub_alvo, 'FPGAClockPeriod', T_fpga_str);
+    vmchub_set_param(hub, sub_alvo, 'SimulinkSystemPeriod', T_Sim_str);
+end
+
+for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'off'); end   % taps back on for the simulation
+
 %% Output Validation (Pre-IFFT, After-IFFT, DAC, spectrum/constellation - see scripts/validation.m)
 validation;
 
