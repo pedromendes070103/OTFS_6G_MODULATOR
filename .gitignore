@@ -1,0 +1,16 @@
+# MATLAB / Simulink caches and generated code
+slprj/
+*.slxc
+*.asv
+*.autosave
+*.mexw64
+*.log
+*.jou
+# Generated figures and tables (recreated by the scripts): keep only the folder structure
+figures/**/*
+!figures/**/
+!figures/**/.gitkeep
+!figures/README.md
+# OS files
+.DS_Store
+Thumbs.db
