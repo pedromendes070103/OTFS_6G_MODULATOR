@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % UXA CAPTURE THROUGH A SIMULATED DYNAMIC LEO DOPPLER CHANNEL - BER, EVM, CONSTELLATION (4096-QAM)
 % =========================================================================
 % Does NOT clear the workspace: run this right after UXA/pratic_demod.m
@@ -75,20 +75,20 @@ for idx = 1:length(SNR_vec)
         tx_bits_reais = output_matrix_16bit(start_row : start_row + (M*N/8) - 1, :);
 
         % --- Static multipath (delay/gain) first, then the dynamic Doppler drift ---
+        % The noise has the same level in both frames, set by the power of the data frame (common/otfs_add_noise.m)
+        multipathOut_data = dopplerChannel(hw_data, fsamp, chanParams);
+        dopplerOut_data = apply_dynamic_doppler(multipathOut_data, fsamp, fc, H_sat, t_offset);
         multipathOut_pilot = dopplerChannel(hw_pilot, fsamp, chanParams);
         dopplerOut_pilot = apply_dynamic_doppler(multipathOut_pilot, fsamp, fc, H_sat, t_offset);
-        chOut_pilot = awgn(dopplerOut_pilot, SNRdB, 'measured');
+        chOut_pilot = otfs_add_noise(dopplerOut_pilot, SNRdB, dopplerOut_data);
         Ydd_pilot = helperOTFSdemod(chOut_pilot(1:Meff*N), M, padLen, 0, padType);
         Hdd = Ydd_pilot * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0);
-        limiar = 0.05 * max(abs(Hdd(:)));
-        [lp, vp] = find(abs(Hdd) >= limiar);
+        [lp, vp] = otfs_detect_taps(Hdd);   % bins above the noise-aware threshold (common/otfs_detect_taps.m)
         chanEst.pathGains = Hdd(sub2ind(size(Hdd), lp, vp));
         chanEst.pathDelays = lp - 1;
         chanEst.pathDopplers = vp - pilotBin;
 
-        multipathOut_data = dopplerChannel(hw_data, fsamp, chanParams);
-        dopplerOut_data = apply_dynamic_doppler(multipathOut_data, fsamp, fc, H_sat, t_offset);
-        chOut_data = awgn(dopplerOut_data, SNRdB, 'measured');
+        chOut_data = otfs_add_noise(dopplerOut_data, SNRdB, dopplerOut_data);
         rxWindow = chOut_data(1:Meff*N);
         G = sparse(getG(M, N, chanEst, padLen, padType));
         if SNRdB > 45
@@ -134,10 +134,10 @@ grid on; set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 
 yyaxis right
 plot(SNR_vec, evmUXA_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980]);
-ylabel('EVM (%)', 'FontWeight', 'normal');
+ylabel('EVM [%]', 'FontWeight', 'normal');
 set(gca, 'YColor', [0.8500 0.3250 0.0980]);
 
-xlabel('SNR (dB)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
 exportgraphics(gcf, otfs_figpath('uxa', 'UXA_dynamic_doppler_BER_EVM_4096.pdf'), 'ContentType', 'vector');
 
 %% Post-channel constellation

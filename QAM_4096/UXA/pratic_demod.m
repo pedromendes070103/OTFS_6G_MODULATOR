@@ -15,21 +15,25 @@
 % e.g. from your UXA capture import routine. This script does NOT clear the
 % workspace, so Y survives if you load it first and then run this file.
 % Capture to analyse (files in data/uxa_captures/, see data/README.md):
-%   - by default iq_4096_10ms.mat (10 ms captured at a random moment);
-%   - set  capture_file = 'iq_4096qam_start.mat';  before running to use another file;
+%   - by default iq_4096_pilot.mat (31 blocks, design with the pilot amplified by 16);
+%   - set  capture_file = '...';  before running to use another file. For the captures of the earlier
+%     build with a pilot of unit amplitude (iq_4096_10ms.mat, iq_gain4096_*.mat, ...) also set
+%     pilot_gain = 1; K_taps = 4; two_sided_taps = [];
 %   - or load your own complex baseband column vector into Y before running.
 %% Repository bootstrap: locate the repository root from this file and select the code base (runs from any folder)
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4096'); clear otfs_here
 if exist('capture_file', 'var') || ~exist('Y', 'var')
-    if ~exist('capture_file', 'var'), capture_file = 'iq_4096_10ms.mat'; end
+    if ~exist('capture_file', 'var'), capture_file = 'iq_4096_pilot.mat'; end
     otfs_S = load(otfs_datapath(capture_file), 'Y'); Y = otfs_S.Y; clear otfs_S
 end
 
 %% General Parameters
 M = 512; N = 32; padLen = 40; padType = 'ZP';
-if ~exist('K_taps', 'var'), K_taps = 4; end   % delay taps kept in the pilot-based channel estimate (set before running to sweep)
+if ~exist('K_taps', 'var'), K_taps = 7; end   % delay taps kept in the delay-Doppler channel estimate (set before running to sweep)
+if ~exist('two_sided_taps', 'var'), two_sided_taps = [20 39]; end   % [taps before, taps after] the pilot, read in the time domain (see estimateTwoSidedTaps); [] = one-sided model with K_taps
+if ~exist('pilot_gain', 'var'), pilot_gain = otfs_pilot_gain(); end   % pilot amplitude of the capture: 16 (design), 1 for the earlier unit-pilot captures
 Fs = 153.6e6;
 
 % Which transmitted block to analyze in the single-block sanity-check
@@ -43,7 +47,7 @@ blockToAnalyze = 1;
 
 pilotBin = floor(N/2) + 1;
 Pdd = zeros(M,N);
-Pdd(1, pilotBin) = exp(1i*pi/4);
+Pdd(1, pilotBin) = pilot_gain * exp(1i*pi/4);
 
 frame_len = size(txOut_matrix, 1);   % (M+padLen)*N, one block's sample count
 evmMeas = comm.EVM('Normalization', 'Average constellation power', ...
@@ -76,7 +80,7 @@ for i = 1:2
     figure('Name', sprintf('Theoretical Complex Correlation - Block %d', i));
     plot(lags_loop, abs(acor_loop), 'LineWidth', 1.5); hold on;
     plot(atraso_pico, max_pico, 'ro', 'MarkerSize', 8, 'LineWidth', 2);
-    xlabel('Delay (samples)'); ylabel('Magnitude'); grid on;
+    xlabel('Delay [samples]'); ylabel('Magnitude'); grid on;
     xlim([max(0, atraso_pico - 4000), atraso_pico + 4000]);
 end
 
@@ -168,7 +172,7 @@ rxWindow_pilot_raw = rxRaw_dc(idx_start_pilot : idx_start_pilot + frame_len - 1)
 t_janela = (0:length(rxWindow_pilot_raw)-1)' / Fs;
 
 fprintf('\nSearching for the exact CFO...\n');
-cfo_test = -35000:20:35000;
+cfo_test = -3500:1:-1000;
 metrica = zeros(size(cfo_test));
 for k = 1:length(cfo_test)
     rx_corr = rxWindow_pilot_raw .* exp(-1i * 2 * pi * cfo_test(k) * t_janela);
@@ -177,9 +181,47 @@ for k = 1:length(cfo_test)
 end
 [~, idx_max] = max(metrica);
 true_cfo = cfo_test(idx_max);
-fprintf('Hardware CFO: %d Hz.\n', true_cfo);
+fprintf('Hardware CFO (pilot peak): %d Hz.\n', true_cfo);
 
 rxRaw_cfo = rxRaw_dc .* exp(-1i * 2 * pi * true_cfo * t_full);
+fc_carrier = 3.5e9;                   % carrier frequency (Hz), used to predict the drift from the CFO
+
+% --- Fine CFO from the phase of the pilot across blocks ---
+% The pilot-peak metric above is almost flat within +-100 Hz of the true
+% offset (0.02% drop), so a residual of ~100 Hz is left. For 4-QAM the
+% resulting rotation is removed by the hard-decision residual correction,
+% since every decision is right; for 4096-QAM it is not (a few degrees move
+% the outer points by more than one grid step), so it is removed here: the
+% phase of the dominant pilot tap advances from block to block at the rate
+% of the residual offset, and the slope of a line fitted to it versus the
+% pilot start time gives that offset. The pilots are delay-corrected for
+% this estimate only (see the fractional-delay section below), so that the
+% dominant tap is not distorted by the sub-sample delay.
+if ~exist('apply_fine_cfo', 'var'), apply_fine_cfo = true; end   % set to false before running to reproduce the coarse-CFO results
+if apply_fine_cfo
+    fc_valid = find(hist_pico > limiar_pico);
+    fc_starts = hist_atraso(fc_valid) + 1 - frame_len;
+    fc_starts = fc_starts(fc_starts >= 1 & (fc_starts + 2*frame_len - 1) <= length(rxRaw_cfo));
+    [~, ~, fc_fd] = estimateFracDelayModel(rxRaw_cfo, fc_starts, frame_len, ...
+        M, N, padLen, padType, cfo_to_ppm(true_cfo, fc_carrier));
+    [fc_pos, fc_ord] = sort(fc_fd.pos); fc_tau = fc_fd.tauBlock(fc_ord);
+    fc_ph = zeros(numel(fc_starts), 1);
+    for k = 1:numel(fc_starts)
+        Ydd_k = helperOTFSdemod(fracDelayFrame(rxRaw_cfo, fc_starts(k), frame_len, ...
+            interp1(fc_pos, fc_tau, fc_starts(k), 'nearest', 'extrap')), M, padLen, 0, padType);
+        [~, i_pk] = max(abs(Ydd_k(:)));
+        fc_ph(k) = angle(Ydd_k(i_pk));
+    end
+    [fc_t, fc_o] = sort(fc_starts / Fs);
+    fc_ph = unwrap(fc_ph(fc_o));
+    fc_p = polyfit(fc_t, fc_ph, 1);
+    fine_cfo = fc_p(1) / (2*pi);
+    fprintf('Fine CFO from the pilot phase: %+.1f Hz (fit residual %.2f deg rms over %.2f ms).\n', ...
+        fine_cfo, rms(fc_ph - polyval(fc_p, fc_t))*180/pi, (fc_t(end) - fc_t(1))*1e3);
+    true_cfo = true_cfo + fine_cfo;
+    fprintf('Hardware CFO: %.1f Hz.\n', true_cfo);
+    rxRaw_cfo = rxRaw_dc .* exp(-1i * 2 * pi * true_cfo * t_full);
+end
 
 %% Fractional sampling-delay (clock drift) correction
 % The RF-DAC and the UXA do not share a sampling clock, so the fractional part
@@ -196,7 +238,6 @@ rxRaw_cfo = rxRaw_dc .* exp(-1i * 2 * pi * true_cfo * t_full);
 % line, using CFO/fc as prior for the drift rate (same relative clock error).
 % Every block is delayed by tau(p) (FFT phase ramp) before demodulation.
 if ~exist('apply_frac_delay_correction', 'var'), apply_frac_delay_correction = true; end   % set to false before running to reproduce the uncorrected results
-fc_carrier = 3.5e9;                   % carrier frequency (Hz), used to predict the drift from the CFO
 frac_ppm = 0; frac_tau0 = 0;
 if apply_frac_delay_correction
     fd_valid = find(hist_pico > limiar_pico);
@@ -205,7 +246,7 @@ if apply_frac_delay_correction
     fd_pilotStarts = fd_pilotStarts(fd_ok);
     fprintf('\nEstimating the fractional sampling delay on %d blocks (pilot only)...\n', numel(fd_pilotStarts));
     [frac_ppm, frac_tau0, fd_info] = estimateFracDelayModel(rxRaw_cfo, fd_pilotStarts, frame_len, ...
-        M, N, padLen, padType, true_cfo/fc_carrier*1e6);
+        M, N, padLen, padType, cfo_to_ppm(true_cfo, fc_carrier));
     fprintf('Drift fit: %+.3f ppm (CFO/fc prior: %+.3f ppm), tau0 = %+.3f sample, residual rms = %.3f sample (%d of %d blocks used).\n', ...
         frac_ppm, fd_info.ppm_prior, frac_tau0, fd_info.rmsRes, nnz(fd_info.keep), numel(fd_info.keep));
     if ~fd_info.ok
@@ -251,6 +292,7 @@ Hdd = Ydd * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0_real);
 % single strongest bin (see UXA/pratic_demod.m's 4-QAM version for how this
 % tap count was determined empirically on this same RF chain).
 chanEst = estimateMultipathTaps(Hdd, pilotBin, M, K_taps);
+if ~isempty(two_sided_taps), chanEst = estimateTwoSidedTaps(rxIn_pilot, Hdd, pilotBin, M, N, padLen, two_sided_taps); end
 
 figure('Name', 'Channel Response');
 mesh(0:1:N-1, 0:1:M-1, abs(Hdd));
@@ -258,7 +300,7 @@ view([-9.441 62.412]);
 
 %% Equalize and demodulate blockToAnalyze (sanity check before the automated loop)
 Meff = padLen + M;
-G = getG(M, N, chanEst, padLen, padType);
+G = getGtwoSided(M, N, chanEst, padLen);   % same matrix as getG for delays >= 0
 
 rxWindow_data = fracDelayFrame(rxRaw_cfo, idx_start_data, frame_len, tauOf(idx_start_pilot));
 y_otfs = ((G'*G) + n0_real*sum(abs(chanEst.pathGains).^2)*speye(Meff*N)) \ (G'*rxWindow_data);
@@ -387,7 +429,7 @@ axis([-1.5 1.5 -1.5 1.5]); grid on;
 exportgraphics(fig_export, otfs_figpath('uxa', 'constelacao_otfs_4096.pdf'), 'ContentType', 'vector');
 
 fig_export = figure('Color', 'w');
-plot(real(Xhat_otfs(:)), imag(Xhat_otfs(:)), '.', 'Color', [0, 0.2, 0.5], 'MarkerSize', 4);
+plot(real(Xhat_otfs(:)), imag(Xhat_otfs(:)), '.', 'Color', [0, 0.2, 0.5], 'MarkerSize', 2);
 ax = gca;
 ax.Color = 'w'; ax.XColor = 'k'; ax.YColor = 'k';
 grid on; ax.GridColor = [0.8, 0.8, 0.8]; ax.GridAlpha = 0.5;
@@ -456,8 +498,9 @@ for b = 1:num_blocks
     Ydd_b = helperOTFSdemod(rxIn_pilot_b, M, padLen, 0, padType);
     Hdd_b = Ydd_b * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0_real);
     chanEst_b = estimateMultipathTaps(Hdd_b, pilotBin, M, K_taps);
+    if ~isempty(two_sided_taps), chanEst_b = estimateTwoSidedTaps(rxIn_pilot_b, Hdd_b, pilotBin, M, N, padLen, two_sided_taps); end
 
-    G_b = getG(M, N, chanEst_b, padLen, padType);
+    G_b = getGtwoSided(M, N, chanEst_b, padLen);
     rxWindow_b = fracDelayFrame(rxRaw_cfo, idx_start_data_b, frame_len, tauOf(idx_start_pilot_b));
     y_otfs_b = ((G_b'*G_b) + n0_real*sum(abs(chanEst_b.pathGains).^2)*speye(Meff*N)) \ (G_b'*rxWindow_b);
     Xhat_b = helperOTFSdemod(y_otfs_b, M, padLen, 0, padType);
@@ -532,7 +575,7 @@ if total_bits > 0
 
     subplot(3, 1, 3);
     stem(Tabela_Resultados.Bloco_TX, Tabela_Resultados.EVM_pct, 'filled', 'Color', [0.4660 0.6740 0.1880], 'LineWidth', 1);
- xlabel('Block Index'); ylabel('EVM (%)'); grid on;
+ xlabel('Block Index'); ylabel('EVM [%]'); grid on;
 
     figure('Name', 'Correlation Spike per Block');
     stem(Tabela_Resultados.Bloco_TX, Tabela_Resultados.Spike_Correlation, 'filled', 'Color', [0.85 0.33 0.1], 'LineWidth', 1);
@@ -580,7 +623,7 @@ function plot_magnitude_correlation(rx_signal, block_waveform, block_idx, fig_ti
     figure('Name', sprintf('%s - Block %d', fig_title, block_idx), 'Position', [200 200 900 450]);
     plot(lags_loop, acor_norm, 'b', 'LineWidth', 1.2); hold on;
     plot(atraso_pico, max_pico, 'ro', 'MarkerSize', 10, 'LineWidth', 2);
-    xlabel('Delay (samples)'); ylabel('Normalized Magnitude'); grid on;
+    xlabel('Delay [samples]'); ylabel('Normalized Magnitude'); grid on;
     xlim([max(0, atraso_pico - 4000), min(lags_loop(end), atraso_pico + 4000)]);
     text(atraso_pico + 200, max_pico, sprintf('Delay: %d', atraso_pico), ...
         'FontSize', 11, 'FontWeight', 'bold', 'Color', 'r');
@@ -615,6 +658,37 @@ function chanEst = estimateMultipathTaps(Hdd, pilotBin, M, numTaps)
     chanEst.pathGains = vals.';
     chanEst.pathDelays = candidateDelays;
     chanEst.pathDopplers = (vp - pilotBin) * ones(1, numTaps);
+end
+
+function chanEst = estimateTwoSidedTaps(pil, Hdd, pilotBin, M, N, padLen, K2)
+%ESTIMATETWOSIDEDTAPS Channel taps on both sides of the pilot, read in the time domain.
+%   The delay-Doppler estimate only sees the taps AFTER the pilot (what precedes it falls in the guard of the
+%   previous column). Here the samples around each pilot impulse, from K2(1) before to K2(2) after, are read in
+%   the received pilot frame, divided by the impulse itself and averaged over the columns. Needs the pilot well
+%   above the noise (amplified pilot) and a single path without Doppler (direct loopback).
+    [~, ix] = max(abs(Hdd(:)));
+    [lp, vp] = ind2sub(size(Hdd), ix);
+    Meff = M + padLen; dl = -K2(1):K2(2);
+    acc = zeros(1, numel(dl)); mainPow = 0;
+    for c = 2:N-1                                   % columns with a full neighbourhood inside the frame
+        i0 = (c-1)*Meff + lp;                       % pilot impulse of this column
+        acc = acc + pil(i0 + dl).' * conj(pil(i0));
+        mainPow = mainPow + abs(pil(i0))^2;
+    end
+    chanEst.pathGains = (acc / mainPow) * Hdd(lp, vp);   % same scale as the delay-Doppler estimate
+    chanEst.pathDelays = (lp - 1) + dl;
+    chanEst.pathDopplers = (vp - pilotBin) * ones(1, numel(dl));
+end
+
+function G = getGtwoSided(M, N, chanParams, padLen)
+%GETGTWOSIDED Time-domain channel matrix for delays of either sign (ZP frame).
+    MN = (M + padLen) * N;
+    G = sparse(MN, MN);
+    for p = 1:numel(chanParams.pathDelays)
+        l = chanParams.pathDelays(p); gp = chanParams.pathGains(p); vp = chanParams.pathDopplers(p);
+        if l >= 0, rows = (1+l):MN; cols = 1:(MN-l); else, rows = 1:(MN+l); cols = (1-l):MN; end
+        G = G + sparse(rows, cols, gp * exp(1i*2*pi/MN * vp * (cols-1)), MN, MN);
+    end
 end
 
 function G = getG(M,N,chanParams,padLen,padType)
@@ -657,8 +731,9 @@ function [ppm, tau0, info] = estimateFracDelayModel(x, pilotStarts, frame_len, M
 %   when the sampling instants are aligned; a sinc-shaped spread otherwise),
 %   refined with a parabola. The values are then fitted with a line whose
 %   slope is PPM_PRIOR (predicted from CFO/fc) plus a small correction.
-    tauGrid = -0.5:0.05:0.45;            % periodic in 1 sample: 20 points, circular neighbours
+    tauGrid = -0.5:0.01:0.49;            % periodic in 1 sample: 100 points, circular neighbours
     nG = numel(tauGrid);
+    dtau = tauGrid(2) - tauGrid(1);        % grid step, used below to scale the parabolic refinement
     pos = pilotStarts(:);
     nb = numel(pos);
     tauB = zeros(nb, 1);
@@ -674,7 +749,7 @@ function [ppm, tau0, info] = estimateFracDelayModel(x, pilotStarts, frame_len, M
         den = metric(km) - 2*metric(k0) + metric(kp);
         t = tauGrid(k0);
         if den < 0
-            t = t + 0.05 * 0.5 * (metric(km) - metric(kp)) / den;
+            t = t + dtau * 0.5 * (metric(km) - metric(kp)) / den;
         end
         tauB(i) = t;
     end
@@ -702,26 +777,30 @@ function [ppm, tau0, info] = estimateFracDelayModel(x, pilotStarts, frame_len, M
     % puts the pilot peak back on it.
     tauModel = ppm*1e-6*pos + tau0;
     tauModel = tauModel - round(tauModel);
-    peakRow = zeros(nb, 1);
+    peakRow = zeros(nb, 1); peakMag = zeros(nb, 1);
     for i = 1:nb
         pil = fracDelayFrame(x, pos(i), frame_len, tauModel(i));
         Ydd = helperOTFSdemod(pil, M, padLen, 0, padType);
-        [~, ix] = max(abs(Ydd(:)));
+        [peakMag(i), ix] = max(abs(Ydd(:)));
         peakRow(i) = mod(ix - 1, M);
     end
     safe = abs(tauModel) < 0.35;
     if any(safe), refRow = mode(peakRow(safe)); else, refRow = 0; end
+    % A block that is one sample late pushes the pilot (first sample of each column) into the previous
+    % column's guard, where it is discarded: what is left can still peak on refRow, only much weaker. So
+    % the peak must also have the magnitude seen in the aligned blocks, not just the right row.
+    if any(safe), minMag = 0.5*median(peakMag(safe)); else, minMag = 0; end
     tauBlock = tauModel;
     fixedBlocks = [];
     for i = 1:nb
-        if safe(i) || peakRow(i) == refRow, continue; end
+        if safe(i) || (peakRow(i) == refRow && peakMag(i) >= minMag), continue; end
         cs = [-1 1]; [~, oo] = sort(abs(tauModel(i) + cs));   % try the candidate closest to zero first
         for c = cs(oo)
             tc = tauModel(i) + c;
             pil = fracDelayFrame(x, pos(i), frame_len, tc);
             Ydd = helperOTFSdemod(pil, M, padLen, 0, padType);
-            [~, ix] = max(abs(Ydd(:)));
-            if mod(ix - 1, M) == refRow
+            [mg, ix] = max(abs(Ydd(:)));
+            if mod(ix - 1, M) == refRow && mg >= minMag
                 tauBlock(i) = tc;
                 fixedBlocks(end+1) = i; %#ok<AGROW>
                 break;

@@ -1,0 +1,97 @@
+{
+  'Line_112' => {
+    'CodeInstance' => 'lfsr_tx_struct/fifo',
+    'Instance' => 'fifo',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/FIFO'
+  },
+  'Line_139' => {
+    'CodeInstance' => 'lfsr_tx_struct/lfsr',
+    'Instance' => 'lfsr',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/LFSR'
+  },
+  'Line_150' => {
+    'CodeInstance' => 'lfsr_tx_struct/or_reset',
+    'Instance' => 'or_reset',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/OR_reset'
+  },
+  'Line_159' => {
+    'CodeInstance' => 'lfsr_tx_struct/register_x0',
+    'Instance' => 'register_x0',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/Register'
+  },
+  'Line_172' => {
+    'CodeInstance' => 'lfsr_tx_struct/counter_end',
+    'Instance' => 'counter_end',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/counter_end'
+  },
+  'Line_181' => {
+    'CodeInstance' => 'lfsr_tx_struct/end_seq',
+    'Instance' => 'end_seq',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/end_seq'
+  },
+  'Line_188' => {
+    'CodeInstance' => 'lfsr_tx_struct/not_af',
+    'Instance' => 'not_af',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/not_af'
+  },
+  'Line_197' => {
+    'CodeInstance' => 'lfsr_tx_struct/not_af_not_rst',
+    'Instance' => 'not_af_not_rst',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/not_af_not_rst'
+  },
+  'Line_206' => {
+    'CodeInstance' => 'lfsr_tx_struct/not_empty',
+    'Instance' => 'not_empty',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/not_empty'
+  },
+  'Line_215' => {
+    'CodeInstance' => 'lfsr_tx_struct/not_reset_del',
+    'Instance' => 'not_reset_del',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/not_reset_del'
+  },
+  'Line_224' => {
+    'CodeInstance' => 'lfsr_tx_struct/reset_delayed',
+    'Instance' => 'reset_delayed',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/reset_delayed'
+  },
+  'Line_234' => {
+    'CodeInstance' => 'lfsr_tx_struct/resetn',
+    'Instance' => 'resetn',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/resetn'
+  },
+  'Line_260' => {
+    'CodeInstance' => 'lfsr_tx_default_clock_driver/clockdriver',
+    'Instance' => 'clockdriver',
+    'SimulinkInstance' => ''
+  },
+  'Line_295' => {
+    'CodeInstance' => 'lfsr_tx_default_clock_driver',
+    'Instance' => 'lfsr_tx_default_clock_driver',
+    'SimulinkInstance' => ''
+  },
+  'Line_303' => {
+    'CodeInstance' => 'lfsr_tx_struct',
+    'Instance' => 'lfsr_tx_struct',
+    'SimulinkInstance' => 'LFSR_Tx'
+  },
+  'Line_53' => {
+    'CodeInstance' => 'lfsr_tx_struct/and_read',
+    'Instance' => 'and_read',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/AND_read'
+  },
+  'Line_63' => {
+    'CodeInstance' => 'lfsr_tx_struct/counter',
+    'Instance' => 'counter',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/Counter'
+  },
+  'Line_82' => {
+    'CodeInstance' => 'lfsr_tx_struct/delay1',
+    'Instance' => 'delay1',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/Delay1'
+  },
+  'Line_97' => {
+    'CodeInstance' => 'lfsr_tx_struct/delay2',
+    'Instance' => 'delay2',
+    'SimulinkInstance' => 'OTFS_4/LFSR_Tx/Delay2'
+  }
+}

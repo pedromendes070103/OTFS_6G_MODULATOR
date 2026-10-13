@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % BER / EVM vs. SNR: THEORY CHECK (QPSK IN AWGN) AND IMPLEMENTATION LOSS
 % =========================================================================
 % Shows, step by step, how SNR is defined in a simulation, what the
@@ -80,7 +80,7 @@ end
 figure('Color', 'w', 'Position', [100, 100, 650, 420]);
 semilogy(EsN0_dB, ber_theory, 'k-', 'LineWidth', 1.5, 'DisplayName', 'Theory: Q(\surd(E_s/N_0))'); hold on;
 semilogy(EsN0_dB, ber_sim, 'o', 'Color', [0 0.4470 0.7410], 'MarkerSize', 6, 'LineWidth', 1.5, 'DisplayName', 'Simulation (AWGN)');
-grid on; xlabel('E_s/N_0 (dB)'); ylabel('Bit Error Rate (BER)');
+grid on; xlabel('E_s/N_0 [dB]'); ylabel('Bit Error Rate (BER)');
 ylim([1e-6 1]); legend('Location', 'southwest');
 
 %% Part 2 - overlay on the OTFS results (only if a sweep is in the workspace)
@@ -107,7 +107,7 @@ for k = 1:numel(snr)
 end
 
 % Implementation loss at a BER target: horizontal distance (dB) between the OTFS curve and the theory
-target = 1e-3;
+target = 1e-5;
 valid = ber > 0;
 lb = log10(ber(valid));  sv = snr(valid);
 idx = find(lb(1:end-1) > log10(target) & lb(2:end) <= log10(target), 1);
@@ -124,12 +124,12 @@ figure('Color', 'w', 'Position', [100, 100, 650, 420]);
 semilogy(EsN0_dB, ber_theory, 'k-', 'LineWidth', 1.5, 'DisplayName', 'Theory (QPSK, AWGN)'); hold on;
 semilogy(snr, max(ber, 1e-7), '-o', 'Color', [0 0.4470 0.7410], 'LineWidth', 2, 'MarkerSize', 6, 'DisplayName', 'OTFS (LEO channel)');
 yline(target, ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');
-grid on; xlabel('SNR (dB)'); ylabel('Bit Error Rate (BER)');
+grid on; xlabel('SNR [dB]'); ylabel('Bit Error Rate (BER)');
 ylim([1e-6 1]); legend('Location', 'southwest');
 
 figure('Color', 'w', 'Position', [100, 100, 650, 420]);
 plot(EsN0_dB, evm_theory, 'k-', 'LineWidth', 1.5, 'DisplayName', 'Theory: 1/\surdSNR'); hold on;
 plot(snr, evm, '-s', 'Color', [0.8500 0.3250 0.0980], 'LineWidth', 2, 'MarkerSize', 6, 'DisplayName', 'OTFS (LEO channel)');
 yline(17.5, ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');
-grid on; xlabel('SNR (dB)'); ylabel('EVM (%)');
+grid on; xlabel('SNR [dB]'); ylabel('EVM [%]');
 xlim([min(snr) max(snr)]); legend('Location', 'northeast');

@@ -17,24 +17,24 @@ entity otfs_tx_bufctrldd is
   );
 end otfs_tx_bufctrldd;
 architecture structural of otfs_tx_bufctrldd is 
-  signal rel_can_write_op_net : std_logic_vector( 1-1 downto 0 );
-  signal constant1_op_net : std_logic_vector( 2-1 downto 0 );
+  signal convert1_dout_net : std_logic_vector( 2-1 downto 0 );
+  signal addsub_s_net : std_logic_vector( 2-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal wr_end_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice3_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
   signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
-  signal addsub1_s_net : std_logic_vector( 2-1 downto 0 );
+  signal ce_net : std_logic;
+  signal rel_can_write_op_net : std_logic_vector( 1-1 downto 0 );
+  signal rel_can_read_op_net : std_logic_vector( 1-1 downto 0 );
+  signal frames_in_buffer_q_net : std_logic_vector( 2-1 downto 0 );
   signal clk_net : std_logic;
   signal convert_dout_net : std_logic_vector( 2-1 downto 0 );
-  signal addsub_s_net : std_logic_vector( 2-1 downto 0 );
-  signal frames_in_buffer_q_net : std_logic_vector( 2-1 downto 0 );
-  signal rel_can_read_op_net : std_logic_vector( 1-1 downto 0 );
-  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
-  signal wr_end_y_net : std_logic_vector( 1-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal ce_net : std_logic;
-  signal convert1_dout_net : std_logic_vector( 2-1 downto 0 );
-  signal constant_op_net : std_logic_vector( 16-1 downto 0 );
-  signal slice3_y_net : std_logic_vector( 1-1 downto 0 );
+  signal addsub1_s_net : std_logic_vector( 2-1 downto 0 );
   signal wr_buf_cntr_op_net : std_logic_vector( 1-1 downto 0 );
   signal rd_buf_cntr_op_net : std_logic_vector( 1-1 downto 0 );
+  signal constant_op_net : std_logic_vector( 16-1 downto 0 );
+  signal constant1_op_net : std_logic_vector( 2-1 downto 0 );
 begin
   can_read <= rel_can_read_op_net;
   bank_to_write <= slice3_y_net;
@@ -254,24 +254,24 @@ entity otfs_tx_bufctrldt is
   );
 end otfs_tx_bufctrldt;
 architecture structural of otfs_tx_bufctrldt is 
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal clk_net : std_logic;
-  signal ce_net : std_logic;
-  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
   signal relational_op_net : std_logic_vector( 1-1 downto 0 );
-  signal slice3_y_net : std_logic_vector( 1-1 downto 0 );
-  signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
-  signal wr_end_rst_y_net : std_logic_vector( 1-1 downto 0 );
+  signal constant1_op_net : std_logic_vector( 2-1 downto 0 );
+  signal ce_net : std_logic;
+  signal clk_net : std_logic;
+  signal convert1_dout_net : std_logic_vector( 2-1 downto 0 );
+  signal frames_in_buffer_q_net : std_logic_vector( 2-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
   signal relational1_op_net : std_logic_vector( 1-1 downto 0 );
   signal constant_op_net : std_logic_vector( 2-1 downto 0 );
-  signal wr_bank_sel_op_net : std_logic_vector( 2-1 downto 0 );
-  signal rd_bank_op_net : std_logic_vector( 2-1 downto 0 );
-  signal constant1_op_net : std_logic_vector( 2-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
   signal addsub1_s_net : std_logic_vector( 2-1 downto 0 );
-  signal frames_in_buffer_q_net : std_logic_vector( 2-1 downto 0 );
   signal addsub_s_net : std_logic_vector( 3-1 downto 0 );
+  signal slice3_y_net : std_logic_vector( 1-1 downto 0 );
   signal convert_dout_net : std_logic_vector( 2-1 downto 0 );
-  signal convert1_dout_net : std_logic_vector( 2-1 downto 0 );
+  signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
+  signal wr_end_rst_y_net : std_logic_vector( 1-1 downto 0 );
+  signal rd_bank_op_net : std_logic_vector( 2-1 downto 0 );
+  signal wr_bank_sel_op_net : std_logic_vector( 2-1 downto 0 );
 begin
   can_read <= relational_op_net;
   bank_to_write <= slice3_y_net;
@@ -500,7 +500,6 @@ use xil_defaultlib.conv_pkg.all;
 entity otfs_tx_dac_out is
   port (
     is_zp : in std_logic_vector( 1-1 downto 0 );
-    s_valid : in std_logic_vector( 1-1 downto 0 );
     data_in0 : in std_logic_vector( 32-1 downto 0 );
     data_in1 : in std_logic_vector( 32-1 downto 0 );
     data_in2 : in std_logic_vector( 32-1 downto 0 );
@@ -509,8 +508,10 @@ entity otfs_tx_dac_out is
     data_in5 : in std_logic_vector( 32-1 downto 0 );
     data_in6 : in std_logic_vector( 32-1 downto 0 );
     data_in7 : in std_logic_vector( 32-1 downto 0 );
-    gain : in std_logic_vector( 16-1 downto 0 );
+    s_valid : in std_logic_vector( 1-1 downto 0 );
     m_ready : in std_logic_vector( 1-1 downto 0 );
+    gain : in std_logic_vector( 16-1 downto 0 );
+    bank_to_read : in std_logic_vector( 1-1 downto 0 );
     clk_1 : in std_logic;
     ce_1 : in std_logic;
     data_out : out std_logic_vector( 256-1 downto 0 );
@@ -521,128 +522,164 @@ entity otfs_tx_dac_out is
   );
 end otfs_tx_dac_out;
 architecture structural of otfs_tx_dac_out is 
-  signal reg_1_q_net : std_logic_vector( 1-1 downto 0 );
-  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
   signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
-  signal data_zp_mux6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal data_zp_mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_y_net : std_logic_vector( 256-1 downto 0 );
   signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal data_zp_mux7_y_net : std_logic_vector( 32-1 downto 0 );
   signal mux_y_net_x0 : std_logic_vector( 32-1 downto 0 );
-  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal clk_net : std_logic;
-  signal reinterpret3_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
   signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal reinterpret5_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ce_net : std_logic;
-  signal reinterpret4_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
   signal m_tready_net : std_logic_vector( 1-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reinterpret5_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret4_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reg_1_q_net : std_logic_vector( 1-1 downto 0 );
   signal digital_gain_net : std_logic_vector( 16-1 downto 0 );
+  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux1_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal concat_y_net : std_logic_vector( 256-1 downto 0 );
   signal not_zp1_y_net : std_logic_vector( 1-1 downto 0 );
-  signal reinterpret20_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal reinterpret35_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret22_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
-  signal data_zp_mux1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal ce_net : std_logic;
+  signal data_zp_mux5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal data_zp_mux2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reinterpret9_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret15_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reinterpret19_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret2_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reinterpret1_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret17_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal concat_ifft_out2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal reinterpret29_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret15_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal data_zp_mux4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal data_zp_mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal data_zp_mux3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal reinterpret9_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal data_zp_mux_y_net : std_logic_vector( 32-1 downto 0 );
+  signal data_zp_mux1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal data_zp_mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
+  signal clk_net : std_logic;
+  signal reinterpret_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret3_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal data_zp_mux6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal data_zp_mux7_y_net : std_logic_vector( 32-1 downto 0 );
   signal reinterpret10_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret1_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret19_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal zp_op_net : std_logic_vector( 32-1 downto 0 );
-  signal mux_y_net : std_logic_vector( 1-1 downto 0 );
-  signal reinterpret27_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret32_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret35_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal zp_op_net : std_logic_vector( 32-1 downto 0 );
+  signal reinterpret22_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret27_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reinterpret20_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret31_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 1-1 downto 0 );
+  signal reinterpret32_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret29_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret21_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret12_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal im_1_y_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_14_p_net : std_logic_vector( 16-1 downto 0 );
-  signal delay3_q_net : std_logic_vector( 1-1 downto 0 );
-  signal not_valid_op_net : std_logic_vector( 1-1 downto 0 );
-  signal first_re2_y_net : std_logic_vector( 16-1 downto 0 );
-  signal re_1_y_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_7_p_net : std_logic_vector( 16-1 downto 0 );
-  signal first_im_y_net : std_logic_vector( 16-1 downto 0 );
-  signal first_re_y_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_1_p_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret11_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal data_ready_y_net : std_logic_vector( 1-1 downto 0 );
-  signal im_3_y_net : std_logic_vector( 16-1 downto 0 );
-  signal re_2_y_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret14_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_13_p_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_12_p_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret13_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_10_p_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret16_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal im_2_y_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_3_p_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_16_p_net : std_logic_vector( 16-1 downto 0 );
+  signal first_im_y_net : std_logic_vector( 16-1 downto 0 );
+  signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
+  signal delay_q_net : std_logic_vector( 1-1 downto 0 );
+  signal delay3_q_net : std_logic_vector( 1-1 downto 0 );
+  signal first_re2_y_net : std_logic_vector( 16-1 downto 0 );
+  signal first_re_y_net : std_logic_vector( 16-1 downto 0 );
+  signal shift11_op_net : std_logic_vector( 16-1 downto 0 );
+  signal shift12_op_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret23_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal mux13_y_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret28_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret30_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret33_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal shift10_op_net : std_logic_vector( 16-1 downto 0 );
+  signal mux12_y_net : std_logic_vector( 16-1 downto 0 );
+  signal shift7_op_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret8_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal mux1_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mux10_y_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret24_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal shift13_op_net : std_logic_vector( 16-1 downto 0 );
+  signal not_valid_op_net : std_logic_vector( 1-1 downto 0 );
+  signal mux14_y_net : std_logic_vector( 16-1 downto 0 );
+  signal shift14_op_net : std_logic_vector( 16-1 downto 0 );
+  signal mux11_y_net : std_logic_vector( 16-1 downto 0 );
+  signal shift3_op_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret12_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal mux3_y_net_x0 : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret7_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal shift2_op_net : std_logic_vector( 16-1 downto 0 );
+  signal mux5_y_net_x0 : std_logic_vector( 16-1 downto 0 );
+  signal shift16_op_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret18_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal shift4_op_net : std_logic_vector( 16-1 downto 0 );
+  signal shift15_op_net : std_logic_vector( 16-1 downto 0 );
+  signal mux15_y_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret25_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal shift1_op_net : std_logic_vector( 16-1 downto 0 );
+  signal mux16_y_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret26_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal mux4_y_net_x0 : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret11_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal mux2_y_net_x0 : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret16_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal shift5_op_net : std_logic_vector( 16-1 downto 0 );
+  signal mux6_y_net_x0 : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret34_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal shift6_op_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret14_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal shift9_op_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_7_p_net : std_logic_vector( 16-1 downto 0 );
+  signal shift8_op_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_1_p_net : std_logic_vector( 16-1 downto 0 );
+  signal mux7_y_net_x0 : std_logic_vector( 16-1 downto 0 );
+  signal mux9_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_14_p_net : std_logic_vector( 16-1 downto 0 );
+  signal re_1_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mux8_y_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret13_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal re_2_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_3_p_net : std_logic_vector( 16-1 downto 0 );
+  signal im_2_y_net : std_logic_vector( 16-1 downto 0 );
+  signal im_3_y_net : std_logic_vector( 16-1 downto 0 );
+  signal im_1_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_16_p_net : std_logic_vector( 16-1 downto 0 );
   signal mult_re_2_p_net : std_logic_vector( 16-1 downto 0 );
   signal re_3_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_13_p_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_12_p_net : std_logic_vector( 16-1 downto 0 );
+  signal im_6_y_net : std_logic_vector( 16-1 downto 0 );
   signal mult_re_8_p_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret24_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret25_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal im_5_y_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret23_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret30_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_6_p_net : std_logic_vector( 16-1 downto 0 );
-  signal re_4_y_net : std_logic_vector( 16-1 downto 0 );
   signal im_4_y_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret26_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret28_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal im_5_y_net : std_logic_vector( 16-1 downto 0 );
+  signal re_4_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_10_p_net : std_logic_vector( 16-1 downto 0 );
   signal re_6_y_net : std_logic_vector( 16-1 downto 0 );
   signal re_5_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_6_p_net : std_logic_vector( 16-1 downto 0 );
   signal mult_re_4_p_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret34_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal re_7_y_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_11_p_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_9_p_net : std_logic_vector( 16-1 downto 0 );
-  signal im_8_y_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret33_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret7_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret8_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal mult_re_5_p_net : std_logic_vector( 16-1 downto 0 );
-  signal im_7_y_net : std_logic_vector( 16-1 downto 0 );
   signal re_8_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_5_p_net : std_logic_vector( 16-1 downto 0 );
+  signal re_7_y_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_9_p_net : std_logic_vector( 16-1 downto 0 );
+  signal mult_re_11_p_net : std_logic_vector( 16-1 downto 0 );
+  signal im_8_y_net : std_logic_vector( 16-1 downto 0 );
+  signal im_7_y_net : std_logic_vector( 16-1 downto 0 );
   signal mult_re_15_p_net : std_logic_vector( 16-1 downto 0 );
-  signal im_6_y_net : std_logic_vector( 16-1 downto 0 );
 begin
   data_out <= concat_y_net;
   s_ready <= not_zp1_y_net;
   reg_1_q_net <= is_zp;
-  delay1_q_net <= s_valid;
   mux_y_net_x0 <= data_in0;
-  mux1_y_net <= data_in1;
+  mux1_y_net_x0 <= data_in1;
   mux2_y_net <= data_in2;
   mux3_y_net <= data_in3;
   mux4_y_net <= data_in4;
   mux5_y_net <= data_in5;
   mux6_y_net <= data_in6;
   mux7_y_net <= data_in7;
-  digital_gain_net <= gain;
+  delay1_q_net <= s_valid;
   m_tready_net <= m_ready;
+  digital_gain_net <= gain;
+  slice2_y_net <= bank_to_read;
   dac_im_out0 <= reinterpret5_output_port_net;
   dac_re_out0 <= reinterpret4_output_port_net;
   dac_re_out7 <= reinterpret3_output_port_net;
@@ -815,6 +852,21 @@ begin
     d1 => concat_ifft_out_y_net,
     y => data_zp_mux7_y_net
   );
+  delay : entity xil_defaultlib.otfs_tx_xldelay 
+  generic map (
+    latency => 1,
+    reg_retiming => 0,
+    reset => 0,
+    width => 1
+  )
+  port map (
+    en => '1',
+    rst => '0',
+    d => logical6_y_net,
+    clk => clk_net,
+    ce => ce_net,
+    q => delay_q_net
+  );
   delay3 : entity xil_defaultlib.otfs_tx_xldelay 
   generic map (
     latency => 1,
@@ -863,6 +915,15 @@ begin
     x => data_zp_mux7_y_net,
     y => first_re2_y_net
   );
+  logical6 : entity xil_defaultlib.sysgen_logical_eda83f758c 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    d0 => slice2_y_net,
+    d1 => slice2_y_net,
+    y => logical6_y_net
+  );
   mux : entity xil_defaultlib.sysgen_mux_d3a117e483 
   port map (
     clk => '0',
@@ -872,6 +933,166 @@ begin
     d0 => not_valid_op_net,
     d1 => delay3_q_net,
     y => mux_y_net
+  );
+  mux1 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret8_output_port_net,
+    d1 => shift7_op_net,
+    y => mux1_y_net
+  );
+  mux10 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret33_output_port_net,
+    d1 => shift10_op_net,
+    y => mux10_y_net
+  );
+  mux11 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret23_output_port_net,
+    d1 => shift11_op_net,
+    y => mux11_y_net
+  );
+  mux12 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret24_output_port_net,
+    d1 => shift12_op_net,
+    y => mux12_y_net
+  );
+  mux13 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret28_output_port_net,
+    d1 => shift13_op_net,
+    y => mux13_y_net
+  );
+  mux14 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret30_output_port_net,
+    d1 => shift14_op_net,
+    y => mux14_y_net
+  );
+  mux15 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret25_output_port_net,
+    d1 => shift15_op_net,
+    y => mux15_y_net
+  );
+  mux16 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret26_output_port_net,
+    d1 => shift16_op_net,
+    y => mux16_y_net
+  );
+  mux2 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret7_output_port_net,
+    d1 => shift1_op_net,
+    y => mux2_y_net_x0
+  );
+  mux3 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret12_output_port_net,
+    d1 => shift2_op_net,
+    y => mux3_y_net_x0
+  );
+  mux4 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret11_output_port_net,
+    d1 => shift3_op_net,
+    y => mux4_y_net_x0
+  );
+  mux5 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret18_output_port_net,
+    d1 => shift4_op_net,
+    y => mux5_y_net_x0
+  );
+  mux6 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret16_output_port_net,
+    d1 => shift5_op_net,
+    y => mux6_y_net_x0
+  );
+  mux7 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret14_output_port_net,
+    d1 => shift6_op_net,
+    y => mux7_y_net_x0
+  );
+  mux8 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret13_output_port_net,
+    d1 => shift8_op_net,
+    y => mux8_y_net
+  );
+  mux9 : entity xil_defaultlib.sysgen_mux_050a867209 
+  port map (
+    clk => '0',
+    ce => '0',
+    clr => '0',
+    sel => delay_q_net,
+    d0 => reinterpret34_output_port_net,
+    d1 => shift9_op_net,
+    y => mux9_y_net
   );
   reinterpret : entity xil_defaultlib.sysgen_reinterpret_652da32474 
   port map (
@@ -1153,6 +1374,134 @@ begin
     input_port => mult_re_15_p_net,
     output_port => reinterpret9_output_port_net
   );
+  shift1 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret7_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift1_op_net
+  );
+  shift10 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret33_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift10_op_net
+  );
+  shift11 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret23_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift11_op_net
+  );
+  shift12 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret24_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift12_op_net
+  );
+  shift13 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret28_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift13_op_net
+  );
+  shift14 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret30_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift14_op_net
+  );
+  shift15 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret25_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift15_op_net
+  );
+  shift16 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret26_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift16_op_net
+  );
+  shift2 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret12_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift2_op_net
+  );
+  shift3 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret11_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift3_op_net
+  );
+  shift4 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret18_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift4_op_net
+  );
+  shift5 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret16_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift5_op_net
+  );
+  shift6 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret14_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift6_op_net
+  );
+  shift7 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret8_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift7_op_net
+  );
+  shift8 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret13_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift8_op_net
+  );
+  shift9 : entity xil_defaultlib.sysgen_shift_cd365ae267 
+  port map (
+    clr => '0',
+    ip => reinterpret34_output_port_net,
+    clk => clk_net,
+    ce => ce_net,
+    op => shift9_op_net
+  );
   zp : entity xil_defaultlib.sysgen_constant_6354fb532b 
   port map (
     clk => '0',
@@ -1232,7 +1581,7 @@ begin
     y_width => 16
   )
   port map (
-    x => mux1_y_net,
+    x => mux1_y_net_x0,
     y => im_6_y_net
   );
   im_7 : entity xil_defaultlib.otfs_tx_xlslice 
@@ -1275,7 +1624,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1286,7 +1635,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret11_output_port_net,
+    a => mux4_y_net_x0,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1312,7 +1661,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1323,7 +1672,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret30_output_port_net,
+    a => mux14_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1349,7 +1698,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1360,7 +1709,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret24_output_port_net,
+    a => mux12_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1386,7 +1735,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1397,7 +1746,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret34_output_port_net,
+    a => mux9_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1423,7 +1772,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1434,7 +1783,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret14_output_port_net,
+    a => mux7_y_net_x0,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1460,7 +1809,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1471,7 +1820,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret18_output_port_net,
+    a => mux5_y_net_x0,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1497,7 +1846,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1508,7 +1857,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret12_output_port_net,
+    a => mux3_y_net_x0,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1534,7 +1883,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1545,7 +1894,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret7_output_port_net,
+    a => mux2_y_net_x0,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1571,7 +1920,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1582,7 +1931,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret13_output_port_net,
+    a => mux8_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1608,7 +1957,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1619,7 +1968,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret16_output_port_net,
+    a => mux6_y_net_x0,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1645,7 +1994,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1656,7 +2005,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret23_output_port_net,
+    a => mux11_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1682,7 +2031,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1693,7 +2042,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret25_output_port_net,
+    a => mux15_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1719,7 +2068,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1730,7 +2079,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret28_output_port_net,
+    a => mux13_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1756,7 +2105,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1767,7 +2116,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret8_output_port_net,
+    a => mux1_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1793,7 +2142,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1804,7 +2153,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret33_output_port_net,
+    a => mux10_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1830,7 +2179,7 @@ begin
     core_name0 => "otfs_tx_mult_gen_v12_0_i0",
     extra_registers => 0,
     multsign => 2,
-    overflow => 1,
+    overflow => 2,
     p_arith => xlSigned,
     p_bin_pt => 15,
     p_width => 16,
@@ -1841,7 +2190,7 @@ begin
     core_clr => '1',
     en => "1",
     rst => "0",
-    a => reinterpret26_output_port_net,
+    a => mux16_y_net,
     b => digital_gain_net,
     clk => clk_net,
     ce => ce_net,
@@ -1928,7 +2277,7 @@ begin
     y_width => 16
   )
   port map (
-    x => mux1_y_net,
+    x => mux1_y_net_x0,
     y => re_6_y_net
   );
   re_7 : entity xil_defaultlib.otfs_tx_xlslice 
@@ -1990,64 +2339,64 @@ entity otfs_tx_dd_rd is
   );
 end otfs_tx_dd_rd;
 architecture structural of otfs_tx_dd_rd is 
-  signal axi_fifo_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo1_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo6_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
-  signal address_reorder_out_x0_net : std_logic_vector( 11-1 downto 0 );
-  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
   signal valid_y_net : std_logic_vector( 1-1 downto 0 );
-  signal axi_fifo_m_axis_tlast_net : std_logic;
-  signal axi_fifo2_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo3_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo4_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo5_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
   signal axi_fifo7_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
-  signal rel_can_read_op_net : std_logic_vector( 1-1 downto 0 );
-  signal clk_net : std_logic;
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo_m_axis_tvalid_net : std_logic;
-  signal ready_and_y_net : std_logic_vector( 1-1 downto 0 );
-  signal axi_fifo1_m_axis_tvalid_net : std_logic;
-  signal axi_fifo_s_axis_tready_net : std_logic;
-  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo_axis_data_count_net : std_logic_vector( 5-1 downto 0 );
-  signal axi_fifo1_s_axis_tready_net : std_logic;
-  signal delay2_q_net : std_logic;
-  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
   signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
   signal ce_net : std_logic;
-  signal logical1_y_net : std_logic;
-  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal logical7_y_net : std_logic;
-  signal axi_fifo7_s_axis_tready_net : std_logic;
-  signal axi_fifo5_m_axis_tvalid_net : std_logic;
-  signal axi_fifo6_m_axis_tvalid_net : std_logic;
+  signal axi_fifo_m_axis_tlast_net : std_logic;
+  signal axi_fifo1_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal clk_net : std_logic;
+  signal axi_fifo2_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo3_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo6_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal axi_fifo5_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
+  signal address_reorder_out_x0_net : std_logic_vector( 11-1 downto 0 );
+  signal ready_and_y_net : std_logic_vector( 1-1 downto 0 );
+  signal axi_fifo_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal rel_can_read_op_net : std_logic_vector( 1-1 downto 0 );
+  signal axi_fifo4_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo_m_axis_tvalid_net : std_logic;
   signal axi_fifo3_m_axis_tvalid_net : std_logic;
-  signal addr_counter_mem1_32_op_net : std_logic_vector( 5-1 downto 0 );
-  signal axi_fifo3_s_axis_tready_net : std_logic;
   signal axi_fifo2_s_axis_tready_net : std_logic;
-  signal axi_fifo4_s_axis_tready_net : std_logic;
-  signal axi_fifo5_s_axis_tready_net : std_logic;
+  signal logical7_y_net : std_logic;
+  signal axi_fifo1_s_axis_tready_net : std_logic;
+  signal axi_fifo_axis_data_count_net : std_logic_vector( 5-1 downto 0 );
+  signal logical1_y_net : std_logic;
+  signal delay2_q_net : std_logic;
+  signal axi_fifo1_m_axis_tvalid_net : std_logic;
   signal axi_fifo2_m_axis_tvalid_net : std_logic;
+  signal axi_fifo3_s_axis_tready_net : std_logic;
+  signal axi_fifo_s_axis_tready_net : std_logic;
   signal axi_fifo4_m_axis_tvalid_net : std_logic;
+  signal axi_fifo4_s_axis_tready_net : std_logic;
+  signal axi_fifo6_m_axis_tvalid_net : std_logic;
   signal axi_fifo6_s_axis_tready_net : std_logic;
-  signal axi_fifo7_m_axis_tvalid_net : std_logic;
-  signal grid_line_read_op_net : std_logic_vector( 1-1 downto 0 );
-  signal rand1_y_net : std_logic_vector( 1-1 downto 0 );
-  signal logical9_y_net : std_logic_vector( 1-1 downto 0 );
-  signal addr_read_bram3_op_net : std_logic_vector( 11-1 downto 0 );
-  signal relational4_op_net : std_logic_vector( 1-1 downto 0 );
-  signal constant_op_net : std_logic_vector( 5-1 downto 0 );
   signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
+  signal constant_op_net : std_logic_vector( 5-1 downto 0 );
+  signal axi_fifo5_s_axis_tready_net : std_logic;
+  signal addr_counter_mem1_32_op_net : std_logic_vector( 5-1 downto 0 );
+  signal axi_fifo5_m_axis_tvalid_net : std_logic;
+  signal axi_fifo7_m_axis_tvalid_net : std_logic;
+  signal rand1_y_net : std_logic_vector( 1-1 downto 0 );
+  signal addr_read_bram3_op_net : std_logic_vector( 11-1 downto 0 );
+  signal axi_fifo7_s_axis_tready_net : std_logic;
+  signal logical9_y_net : std_logic_vector( 1-1 downto 0 );
+  signal grid_line_read_op_net : std_logic_vector( 1-1 downto 0 );
+  signal relational4_op_net : std_logic_vector( 1-1 downto 0 );
   signal constant15_op_net : std_logic_vector( 11-1 downto 0 );
+  signal n_1_op_net : std_logic_vector( 5-1 downto 0 );
   signal relational_op_net : std_logic_vector( 1-1 downto 0 );
   signal ready_y_net : std_logic_vector( 1-1 downto 0 );
-  signal n_1_op_net : std_logic_vector( 5-1 downto 0 );
 begin
   m_valid <= valid_y_net;
   m_tlast <= axi_fifo_m_axis_tlast_net;
@@ -2492,26 +2841,26 @@ entity otfs_tx_dd_wr is
   );
 end otfs_tx_dd_wr;
 architecture structural of otfs_tx_dd_wr is 
-  signal wr_end_y_net : std_logic_vector( 1-1 downto 0 );
-  signal slice2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice_y_net : std_logic_vector( 32-1 downto 0 );
-  signal valid_can_write_y_net : std_logic_vector( 1-1 downto 0 );
-  signal rel_can_write_op_net : std_logic_vector( 1-1 downto 0 );
-  signal wr_end_rst_y_net : std_logic_vector( 1-1 downto 0 );
-  signal slice5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal addr_write_counter_op_net : std_logic_vector( 11-1 downto 0 );
-  signal valid_or_y_net : std_logic_vector( 1-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
   signal constant8_op_net : std_logic_vector( 11-1 downto 0 );
-  signal clk_net : std_logic;
-  signal mux_y_net : std_logic_vector( 256-1 downto 0 );
-  signal slice1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal ce_net : std_logic;
   signal relational_op_net : std_logic_vector( 1-1 downto 0 );
+  signal valid_can_write_y_net : std_logic_vector( 1-1 downto 0 );
+  signal wr_end_rst_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal slice5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal slice7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal rel_can_write_op_net : std_logic_vector( 1-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 256-1 downto 0 );
+  signal slice_y_net : std_logic_vector( 32-1 downto 0 );
   signal slice3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal ce_net : std_logic;
+  signal wr_end_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal addr_write_counter_op_net : std_logic_vector( 11-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal clk_net : std_logic;
+  signal slice4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_or_y_net : std_logic_vector( 1-1 downto 0 );
 begin
   wr_frame_done <= wr_end_y_net;
   addr_wr <= addr_write_counter_op_net;
@@ -2708,26 +3057,26 @@ entity otfs_tx_dt_rd is
   );
 end otfs_tx_dt_rd;
 architecture structural of otfs_tx_dt_rd is 
-  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal clk_net : std_logic;
-  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
   signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
-  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal not_zp1_y_net : std_logic_vector( 1-1 downto 0 );
-  signal addr_read_bram3_op_net : std_logic_vector( 11-1 downto 0 );
-  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
-  signal ce_net : std_logic;
-  signal relational_op_net : std_logic_vector( 1-1 downto 0 );
-  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
   signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
-  signal relational4_op_net : std_logic_vector( 1-1 downto 0 );
-  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
+  signal relational_op_net : std_logic_vector( 1-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal addr_read_bram3_op_net : std_logic_vector( 11-1 downto 0 );
+  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal not_zp1_y_net : std_logic_vector( 1-1 downto 0 );
+  signal clk_net : std_logic;
+  signal ce_net : std_logic;
+  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
   signal constant15_op_net : std_logic_vector( 11-1 downto 0 );
+  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal relational4_op_net : std_logic_vector( 1-1 downto 0 );
 begin
   m_valid <= delay1_q_net;
   rd_frame_done <= logical6_y_net;
@@ -2850,26 +3199,26 @@ entity otfs_tx_dt_wr is
   );
 end otfs_tx_dt_wr;
 architecture structural of otfs_tx_dt_wr is 
-  signal relational1_op_net : std_logic_vector( 1-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal wr_end_rst_y_net : std_logic_vector( 1-1 downto 0 );
-  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bitbasher_out_x0_net : std_logic_vector( 11-1 downto 0 );
-  signal valid_not_zp_y_net : std_logic_vector( 1-1 downto 0 );
-  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal valid_and_y_net : std_logic_vector( 1-1 downto 0 );
-  signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal ce_net : std_logic;
-  signal addr_write_bram2_1_op_net : std_logic_vector( 11-1 downto 0 );
+  signal wr_end_y_net : std_logic_vector( 1-1 downto 0 );
   signal constant8_op_net : std_logic_vector( 11-1 downto 0 );
   signal relational_op_net : std_logic_vector( 1-1 downto 0 );
-  signal wr_end_y_net : std_logic_vector( 1-1 downto 0 );
+  signal valid_and_y_net : std_logic_vector( 1-1 downto 0 );
+  signal bitbasher_out_x0_net : std_logic_vector( 11-1 downto 0 );
+  signal valid_not_zp_y_net : std_logic_vector( 1-1 downto 0 );
+  signal wr_end_rst_y_net : std_logic_vector( 1-1 downto 0 );
+  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal ce_net : std_logic;
+  signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
+  signal relational1_op_net : std_logic_vector( 1-1 downto 0 );
+  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
   signal clk_net : std_logic;
+  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal addr_write_bram2_1_op_net : std_logic_vector( 11-1 downto 0 );
 begin
   wr_frame_done <= wr_end_rst_y_net;
   addr_wr <= bitbasher_out_x0_net;
@@ -2992,178 +3341,178 @@ entity otfs_tx_ifft_proc is
   );
 end otfs_tx_ifft_proc;
 architecture structural of otfs_tx_ifft_proc is 
-  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal valid_and_y_net : std_logic_vector( 1-1 downto 0 );
-  signal reinterpret18_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret23_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret20_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret21_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret19_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal reinterpret22_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret23_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal clk_net : std_logic;
-  signal valid_y_net : std_logic_vector( 1-1 downto 0 );
-  signal axi_fifo4_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
   signal axi_fifo5_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal relational1_op_net : std_logic_vector( 1-1 downto 0 );
+  signal concat_ifft_out2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_y_net : std_logic_vector( 1-1 downto 0 );
   signal ready_and_y_net : std_logic_vector( 1-1 downto 0 );
-  signal axi_fifo3_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal ce_net : std_logic;
-  signal axi_fifo6_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo_m_axis_tlast_net : std_logic;
-  signal axi_fifo2_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
   signal axi_fifo1_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal reinterpret_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo2_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_and_y_net : std_logic_vector( 1-1 downto 0 );
+  signal axi_fifo3_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo6_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
   signal axi_fifo7_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo4_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo_m_axis_tlast_net : std_logic;
+  signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal ce_net : std_logic;
+  signal clk_net : std_logic;
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal relational1_op_net : std_logic_vector( 1-1 downto 0 );
+  signal reinterpret22_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret17_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret25_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret26_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret19_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret18_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal slice_real4_y_net : std_logic_vector( 16-1 downto 0 );
+  signal slice_imag2_y_net : std_logic_vector( 16-1 downto 0 );
+  signal slice_real2_y_net : std_logic_vector( 16-1 downto 0 );
+  signal slice_real5_y_net : std_logic_vector( 16-1 downto 0 );
+  signal slice_imag4_y_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret28_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret27_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret31_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret24_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret26_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_1_s_axis_config_tready_net : std_logic;
+  signal ifft9_1_s_axis_data_tready_net : std_logic;
   signal reinterpret29_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret27_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal reinterpret30_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret28_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal config_valid_op_net : std_logic_vector( 1-1 downto 0 );
+  signal reinterpret25_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal config_inv_op_net : std_logic_vector( 1-1 downto 0 );
+  signal ifft9_1_m_axis_data_tvalid_net : std_logic;
+  signal ifft9_1_event_frame_started_net : std_logic;
+  signal ifft9_2_m_axis_data_tlast_net : std_logic;
+  signal ifft9_2_s_axis_data_tready_net : std_logic;
+  signal reinterpret7_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_2_event_status_channel_halt_net : std_logic;
+  signal logical_y_net : std_logic;
+  signal ifft9_1_event_data_in_channel_halt_net : std_logic;
+  signal ifft9_1_m_axis_data_tlast_net : std_logic;
+  signal ifft9_1_event_data_out_channel_halt_net : std_logic;
+  signal ifft9_1_event_tlast_unexpected_net : std_logic;
+  signal ifft9_2_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_1_event_status_channel_halt_net : std_logic;
+  signal scale_val_op_net : std_logic_vector( 6-1 downto 0 );
   signal ifft9_2_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
   signal ifft9_2_event_frame_started_net : std_logic;
-  signal reinterpret1_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_2_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_2_event_data_out_channel_halt_net : std_logic;
-  signal ifft9_2_s_axis_data_tready_net : std_logic;
-  signal logical_y_net : std_logic;
-  signal ifft9_1_s_axis_data_tready_net : std_logic;
-  signal ifft9_1_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_1_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_1_event_data_in_channel_halt_net : std_logic;
-  signal ifft9_2_m_axis_data_tlast_net : std_logic;
-  signal reinterpret7_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_2_event_tlast_unexpected_net : std_logic;
-  signal ifft9_1_event_data_out_channel_halt_net : std_logic;
-  signal ifft9_1_m_axis_data_tvalid_net : std_logic;
-  signal ifft9_2_event_tlast_missing_net : std_logic;
-  signal ifft9_1_event_tlast_missing_net : std_logic;
-  signal ifft9_1_event_status_channel_halt_net : std_logic;
-  signal ifft9_2_event_status_channel_halt_net : std_logic;
-  signal ifft9_2_s_axis_config_tready_net : std_logic;
-  signal scale_val_op_net : std_logic_vector( 6-1 downto 0 );
-  signal ifft9_2_m_axis_data_tvalid_net : std_logic;
-  signal ifft9_2_event_data_in_channel_halt_net : std_logic;
-  signal ifft9_1_m_axis_data_tlast_net : std_logic;
   signal reinterpret2_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_1_event_tlast_unexpected_net : std_logic;
-  signal ifft9_1_s_axis_config_tready_net : std_logic;
-  signal ifft9_1_event_frame_started_net : std_logic;
+  signal ifft9_2_event_tlast_unexpected_net : std_logic;
+  signal ifft9_1_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_1_event_tlast_missing_net : std_logic;
+  signal ifft9_2_m_axis_data_tvalid_net : std_logic;
+  signal ifft9_2_event_data_out_channel_halt_net : std_logic;
   signal reinterpret6_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_4_m_axis_data_tlast_net : std_logic;
-  signal ifft9_4_event_tlast_missing_net : std_logic;
-  signal ifft9_4_event_frame_started_net : std_logic;
-  signal ifft9_3_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_3_event_status_channel_halt_net : std_logic;
+  signal ifft9_2_event_tlast_missing_net : std_logic;
+  signal reinterpret1_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_1_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_2_s_axis_config_tready_net : std_logic;
+  signal ifft9_2_event_data_in_channel_halt_net : std_logic;
+  signal ifft9_3_event_data_in_channel_halt_net : std_logic;
+  signal ifft9_3_s_axis_data_tready_net : std_logic;
+  signal reinterpret3_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_4_s_axis_config_tready_net : std_logic;
   signal ifft9_4_s_axis_data_tready_net : std_logic;
+  signal ifft9_4_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_3_event_tlast_unexpected_net : std_logic;
+  signal ifft9_3_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_3_m_axis_data_tlast_net : std_logic;
+  signal ifft9_3_event_tlast_missing_net : std_logic;
+  signal ifft9_3_event_data_out_channel_halt_net : std_logic;
+  signal ifft9_3_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_4_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_3_m_axis_data_tvalid_net : std_logic;
+  signal reinterpret4_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_4_m_axis_data_tlast_net : std_logic;
+  signal ifft9_3_event_frame_started_net : std_logic;
+  signal ifft9_4_event_frame_started_net : std_logic;
   signal ifft9_4_event_tlast_unexpected_net : std_logic;
   signal ifft9_4_event_status_channel_halt_net : std_logic;
-  signal reinterpret4_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_3_event_data_out_channel_halt_net : std_logic;
-  signal ifft9_4_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_4_event_data_in_channel_halt_net : std_logic;
-  signal ifft9_3_event_tlast_unexpected_net : std_logic;
-  signal ifft9_3_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_4_event_data_out_channel_halt_net : std_logic;
   signal reinterpret8_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret5_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_3_m_axis_data_tlast_net : std_logic;
-  signal ifft9_3_event_frame_started_net : std_logic;
-  signal ifft9_3_s_axis_data_tready_net : std_logic;
-  signal ifft9_4_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
   signal ifft9_4_m_axis_data_tvalid_net : std_logic;
-  signal ifft9_3_m_axis_data_tvalid_net : std_logic;
-  signal reinterpret3_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_3_event_tlast_missing_net : std_logic;
-  signal ifft9_3_event_data_in_channel_halt_net : std_logic;
-  signal ifft9_4_s_axis_config_tready_net : std_logic;
+  signal ifft9_3_event_status_channel_halt_net : std_logic;
+  signal ifft9_4_event_data_out_channel_halt_net : std_logic;
+  signal ifft9_4_event_tlast_missing_net : std_logic;
   signal ifft9_3_s_axis_config_tready_net : std_logic;
-  signal ifft9_6_s_axis_config_tready_net : std_logic;
-  signal ifft9_5_m_axis_data_tvalid_net : std_logic;
-  signal ifft9_5_event_frame_started_net : std_logic;
-  signal reinterpret9_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_4_event_data_in_channel_halt_net : std_logic;
+  signal reinterpret5_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret10_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_5_event_status_channel_halt_net : std_logic;
   signal ifft9_5_m_axis_data_tlast_net : std_logic;
   signal ifft9_6_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_6_s_axis_data_tready_net : std_logic;
-  signal ifft9_5_event_tlast_missing_net : std_logic;
-  signal ifft9_5_event_data_out_channel_halt_net : std_logic;
-  signal ifft9_6_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
-  signal reinterpret10_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal ifft9_6_m_axis_data_tvalid_net : std_logic;
   signal ifft9_5_event_tlast_unexpected_net : std_logic;
-  signal ifft9_5_s_axis_data_tready_net : std_logic;
-  signal ifft9_5_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_5_event_status_channel_halt_net : std_logic;
-  signal ifft9_5_s_axis_config_tready_net : std_logic;
   signal ifft9_5_event_data_in_channel_halt_net : std_logic;
   signal ifft9_5_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_7_event_tlast_missing_net : std_logic;
-  signal ifft9_7_event_data_out_channel_halt_net : std_logic;
-  signal ifft9_7_s_axis_data_tready_net : std_logic;
+  signal ifft9_5_m_axis_data_tvalid_net : std_logic;
+  signal ifft9_5_event_data_out_channel_halt_net : std_logic;
+  signal reinterpret9_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_5_s_axis_config_tready_net : std_logic;
+  signal ifft9_6_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_6_s_axis_config_tready_net : std_logic;
+  signal ifft9_5_s_axis_data_tready_net : std_logic;
+  signal ifft9_6_s_axis_data_tready_net : std_logic;
   signal ifft9_6_m_axis_data_tlast_net : std_logic;
-  signal ifft9_7_event_tlast_unexpected_net : std_logic;
+  signal ifft9_6_event_frame_started_net : std_logic;
+  signal ifft9_5_event_tlast_missing_net : std_logic;
+  signal ifft9_5_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_5_event_frame_started_net : std_logic;
+  signal reinterpret11_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_7_event_data_out_channel_halt_net : std_logic;
+  signal ifft9_7_m_axis_data_tlast_net : std_logic;
   signal reinterpret13_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_7_event_data_in_channel_halt_net : std_logic;
+  signal ifft9_7_event_tlast_missing_net : std_logic;
+  signal ifft9_7_event_status_channel_halt_net : std_logic;
+  signal ifft9_7_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret12_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_7_m_axis_data_tvalid_net : std_logic;
+  signal ifft9_6_event_data_out_channel_halt_net : std_logic;
+  signal ifft9_7_s_axis_data_tready_net : std_logic;
   signal ifft9_7_s_axis_config_tready_net : std_logic;
+  signal ifft9_6_event_tlast_missing_net : std_logic;
+  signal ifft9_6_event_data_in_channel_halt_net : std_logic;
   signal ifft9_7_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_6_event_status_channel_halt_net : std_logic;
+  signal ifft9_7_event_frame_started_net : std_logic;
+  signal ifft9_7_event_tlast_unexpected_net : std_logic;
   signal reinterpret14_output_port_net : std_logic_vector( 16-1 downto 0 );
   signal ifft9_6_event_tlast_unexpected_net : std_logic;
-  signal reinterpret12_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_6_event_data_out_channel_halt_net : std_logic;
-  signal ifft9_7_event_frame_started_net : std_logic;
-  signal ifft9_6_event_data_in_channel_halt_net : std_logic;
-  signal ifft9_6_event_tlast_missing_net : std_logic;
-  signal ifft9_6_event_status_channel_halt_net : std_logic;
-  signal ifft9_7_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_6_event_frame_started_net : std_logic;
-  signal ifft9_7_m_axis_data_tvalid_net : std_logic;
-  signal ifft9_7_m_axis_data_tlast_net : std_logic;
-  signal ifft9_7_event_data_in_channel_halt_net : std_logic;
-  signal ifft9_7_event_status_channel_halt_net : std_logic;
-  signal reinterpret11_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_real1_y_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_8_event_tlast_missing_net : std_logic;
-  signal slice_imag5_y_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_8_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_real6_y_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_8_event_frame_started_net : std_logic;
-  signal ifft9_8_s_axis_data_tready_net : std_logic;
-  signal ifft9_8_event_tlast_unexpected_net : std_logic;
-  signal ifft9_8_event_status_channel_halt_net : std_logic;
-  signal reinterpret15_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_8_event_data_in_channel_halt_net : std_logic;
-  signal ifft9_8_m_axis_data_tlast_net : std_logic;
-  signal ifft9_8_s_axis_config_tready_net : std_logic;
-  signal ifft9_8_m_axis_data_tvalid_net : std_logic;
-  signal ifft9_8_event_data_out_channel_halt_net : std_logic;
-  signal reinterpret16_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal ifft9_8_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_imag1_y_net : std_logic_vector( 16-1 downto 0 );
   signal slice_imag6_y_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_real7_y_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_8_m_axis_data_tlast_net : std_logic;
+  signal ifft9_8_event_data_in_channel_halt_net : std_logic;
+  signal ifft9_8_event_status_channel_halt_net : std_logic;
+  signal ifft9_8_m_axis_data_tdata_xn_re_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_8_m_axis_data_tvalid_net : std_logic;
+  signal ifft9_8_s_axis_config_tready_net : std_logic;
+  signal ifft9_8_m_axis_data_tdata_xn_im_0_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_8_event_frame_started_net : std_logic;
+  signal slice_real1_y_net : std_logic_vector( 16-1 downto 0 );
+  signal slice_imag5_y_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_8_event_tlast_unexpected_net : std_logic;
+  signal ifft9_8_event_tlast_missing_net : std_logic;
+  signal ifft9_8_s_axis_data_tready_net : std_logic;
+  signal reinterpret16_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret15_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal ifft9_8_event_data_out_channel_halt_net : std_logic;
+  signal slice_real6_y_net : std_logic_vector( 16-1 downto 0 );
+  signal slice_imag1_y_net : std_logic_vector( 16-1 downto 0 );
   signal slice_real8_y_net : std_logic_vector( 16-1 downto 0 );
   signal slice_imag7_y_net : std_logic_vector( 16-1 downto 0 );
   signal slice_imag8_y_net : std_logic_vector( 16-1 downto 0 );
+  signal slice_real7_y_net : std_logic_vector( 16-1 downto 0 );
   signal slice_imag3_y_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_real4_y_net : std_logic_vector( 16-1 downto 0 );
   signal slice_real3_y_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_real2_y_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_real5_y_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_imag2_y_net : std_logic_vector( 16-1 downto 0 );
-  signal slice_imag4_y_net : std_logic_vector( 16-1 downto 0 );
 begin
   m_tvalid <= valid_and_y_net;
   data_out0 <= concat_ifft_out_y_net;
@@ -3999,35 +4348,35 @@ entity otfs_tx_buf_rd_out is
   );
 end otfs_tx_buf_rd_out;
 architecture structural of otfs_tx_buf_rd_out is 
-  signal delay_q_net : std_logic_vector( 1-1 downto 0 );
-  signal logical5_y_net : std_logic_vector( 1-1 downto 0 );
-  signal clk_net : std_logic;
-  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering2_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal ce_net : std_logic;
-  signal bram2_4_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering5_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
-  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_5_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_6_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering1_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_8_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering3_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_3_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_8_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering2_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering5_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_7_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_4_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_5_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering1_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering3_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering4_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
   signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_1_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering4_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal bram2_2_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal delay_q_net : std_logic_vector( 1-1 downto 0 );
+  signal clk_net : std_logic;
   signal bram2_2_buffering7_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal logical5_y_net : std_logic_vector( 1-1 downto 0 );
+  signal ce_net : std_logic;
 begin
   data_out7 <= mux7_y_net;
   data_out6 <= mux6_y_net;
@@ -4196,71 +4545,71 @@ entity otfs_tx_mem_dd is
   );
 end otfs_tx_mem_dd;
 architecture structural of otfs_tx_mem_dd is 
-  signal slice2_y_net_x0 : std_logic_vector( 1-1 downto 0 );
-  signal addr_write_counter_op_net : std_logic_vector( 11-1 downto 0 );
-  signal bram2_4_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_5_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_6_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_7_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal valid_can_write_y_net : std_logic_vector( 1-1 downto 0 );
-  signal bram2_8_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal slice5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal clk_net : std_logic;
-  signal ce_net : std_logic;
-  signal bram2_1_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal slice_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice3_y_net_x0 : std_logic_vector( 1-1 downto 0 );
-  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice1_y_net : std_logic_vector( 32-1 downto 0 );
   signal slice3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 32-1 downto 0 );
   signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
   signal slice7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
   signal reset_net : std_logic_vector( 1-1 downto 0 );
   signal address_reorder_out_x0_net : std_logic_vector( 11-1 downto 0 );
-  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal clk_net : std_logic;
+  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_can_write_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice4_y_net : std_logic_vector( 32-1 downto 0 );
   signal slice6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
+  signal ce_net : std_logic;
+  signal bram2_1_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal addr_write_counter_op_net : std_logic_vector( 11-1 downto 0 );
+  signal slice_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal slice2_y_net_x0 : std_logic_vector( 1-1 downto 0 );
+  signal slice3_y_net_x0 : std_logic_vector( 1-1 downto 0 );
+  signal slice1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_4_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_5_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_3_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal logical_y_net_x0 : std_logic_vector( 1-1 downto 0 );
   signal bram2_2_buffering7_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering1_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal web_op_net : std_logic_vector( 1-1 downto 0 );
+  signal logical3_y_net : std_logic_vector( 1-1 downto 0 );
+  signal bram2_2_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering3_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_7_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_buffering5_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal dinb1_op_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering6_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal logical1_y_net : std_logic_vector( 1-1 downto 0 );
-  signal logical4_y_net : std_logic_vector( 1-1 downto 0 );
-  signal bram2_2_buffering3_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_1_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal web_op_net : std_logic_vector( 1-1 downto 0 );
-  signal bram2_2_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering2_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal logical3_y_net : std_logic_vector( 1-1 downto 0 );
-  signal bram2_2_buffering1_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_8_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal logical_y_net_x0 : std_logic_vector( 1-1 downto 0 );
   signal bram2_2_buffering4_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering2_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_1_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal logical1_y_net : std_logic_vector( 1-1 downto 0 );
   signal bram2_2_buffering2_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_buffering3_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal logical4_y_net : std_logic_vector( 1-1 downto 0 );
   signal bram2_2_buffering1_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_buffering6_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering4_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering5_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_buffering7_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_5_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering5_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering4_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_4_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_6_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_3_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_7_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_5_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_6_douta_net : std_logic_vector( 32-1 downto 0 );
   signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
-  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
   signal bram2_8_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_7_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
 begin
   data_out0 <= mux_y_net;
   data_out1 <= mux1_y_net;
@@ -4967,35 +5316,35 @@ entity otfs_tx_buf_rd_out_x0 is
   );
 end otfs_tx_buf_rd_out_x0;
 architecture structural of otfs_tx_buf_rd_out_x0 is 
-  signal bram2_1_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering6_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering2_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering7_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering5_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_3_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal clk_net : std_logic;
-  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_5_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering4_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering3_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_8_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
   signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_7_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering1_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_4_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
-  signal bram2_6_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_buffering_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering4_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_1_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_4_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering3_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering2_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering5_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering7_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_5_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal clk_net : std_logic;
+  signal bram2_8_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_7_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_3_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering1_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal logical5_y_net : std_logic_vector( 1-1 downto 0 );
-  signal ce_net : std_logic;
   signal delay_q_net : std_logic_vector( 1-1 downto 0 );
+  signal ce_net : std_logic;
 begin
   data_out7 <= mux7_y_net;
   data_out6 <= mux6_y_net;
@@ -5164,71 +5513,71 @@ entity otfs_tx_mem_dt is
   );
 end otfs_tx_mem_dt;
 architecture structural of otfs_tx_mem_dt is 
-  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal clk_net : std_logic;
-  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal ce_net : std_logic;
-  signal valid_not_zp_y_net : std_logic_vector( 1-1 downto 0 );
-  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
-  signal bram2_1_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_3_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_4_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_5_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice3_y_net : std_logic_vector( 1-1 downto 0 );
-  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
-  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal bitbasher_out_x0_net : std_logic_vector( 11-1 downto 0 );
-  signal concat_ifft_out2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal addr_read_bram3_op_net : std_logic_vector( 11-1 downto 0 );
-  signal bram2_2_buffering_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_7_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering2_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering6_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal web_op_net : std_logic_vector( 1-1 downto 0 );
-  signal logical_y_net_x0 : std_logic_vector( 1-1 downto 0 );
-  signal bram2_8_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering3_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering1_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering5_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal logical3_y_net : std_logic_vector( 1-1 downto 0 );
-  signal bram2_6_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering7_doutb_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering4_doutb_net : std_logic_vector( 32-1 downto 0 );
   signal dinb1_op_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_1_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering3_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering1_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal logical1_y_net : std_logic_vector( 1-1 downto 0 );
+  signal logical3_y_net : std_logic_vector( 1-1 downto 0 );
+  signal logical_y_net_x0 : std_logic_vector( 1-1 downto 0 );
+  signal bram2_2_buffering_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering4_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering1_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering7_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering5_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_8_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering2_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering3_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal web_op_net : std_logic_vector( 1-1 downto 0 );
   signal logical4_y_net : std_logic_vector( 1-1 downto 0 );
   signal bram2_2_buffering_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal logical1_y_net : std_logic_vector( 1-1 downto 0 );
+  signal bram2_2_buffering3_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_buffering2_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering7_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_2_buffering6_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering1_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_buffering5_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering7_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_2_buffering4_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_2_buffering6_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_6_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal bram2_4_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_3_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_4_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_5_douta_net : std_logic_vector( 32-1 downto 0 );
   signal bram2_7_douta_net : std_logic_vector( 32-1 downto 0 );
-  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
   signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
   signal bram2_8_douta_net : std_logic_vector( 32-1 downto 0 );
+  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
+  signal bram2_6_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_not_zp_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal concat_ifft_out2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal addr_read_bram3_op_net : std_logic_vector( 11-1 downto 0 );
+  signal bram2_3_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal slice3_y_net : std_logic_vector( 1-1 downto 0 );
+  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bitbasher_out_x0_net : std_logic_vector( 11-1 downto 0 );
+  signal bram2_1_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal clk_net : std_logic;
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal ce_net : std_logic;
+  signal bram2_2_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_4_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal bram2_5_doutb_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
 begin
   data_out0 <= mux_y_net;
   data_out1 <= mux1_y_net;
@@ -5915,18 +6264,18 @@ entity otfs_tx_pilot_data_ctrl is
   );
 end otfs_tx_pilot_data_ctrl;
 architecture structural of otfs_tx_pilot_data_ctrl is 
-  signal data_tvalid_net : std_logic_vector( 1-1 downto 0 );
-  signal constant_op_net : std_logic_vector( 11-1 downto 0 );
   signal data_counter_op_net : std_logic_vector( 11-1 downto 0 );
-  signal ce_net : std_logic;
-  signal pilot_counter_op_net : std_logic_vector( 1-1 downto 0 );
-  signal pilot2_op_net : std_logic_vector( 1-1 downto 0 );
-  signal clk_net : std_logic;
-  signal data_and_ready_y_net : std_logic_vector( 1-1 downto 0 );
-  signal cast_to_bool_y_net : std_logic_vector( 1-1 downto 0 );
   signal logical_y_net : std_logic_vector( 1-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal cast_to_bool_y_net : std_logic_vector( 1-1 downto 0 );
+  signal pilot2_op_net : std_logic_vector( 1-1 downto 0 );
+  signal constant_op_net : std_logic_vector( 11-1 downto 0 );
   signal relational_op_net : std_logic_vector( 1-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal data_and_ready_y_net : std_logic_vector( 1-1 downto 0 );
+  signal pilot_counter_op_net : std_logic_vector( 1-1 downto 0 );
+  signal ce_net : std_logic;
+  signal data_tvalid_net : std_logic_vector( 1-1 downto 0 );
+  signal clk_net : std_logic;
   signal logical1_y_net : std_logic_vector( 1-1 downto 0 );
 begin
   data_wr <= cast_to_bool_y_net;
@@ -6032,45 +6381,45 @@ entity otfs_tx_pilot_insertion is
   );
 end otfs_tx_pilot_insertion;
 architecture structural of otfs_tx_pilot_insertion is 
+  signal rom3_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom7_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom5_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom1_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom_counter_op_net : std_logic_vector( 11-1 downto 0 );
+  signal rom_data_net : std_logic_vector( 32-1 downto 0 );
   signal data_wr_valid_y_net : std_logic_vector( 1-1 downto 0 );
+  signal rom4_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom2_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom6_data_net : std_logic_vector( 32-1 downto 0 );
+  signal fifo_af_net : std_logic;
+  signal valid_or_y_net : std_logic_vector( 1-1 downto 0 );
+  signal mux_y_net : std_logic_vector( 256-1 downto 0 );
+  signal data_tvalid_net : std_logic_vector( 1-1 downto 0 );
+  signal ce_net : std_logic;
+  signal pilot_concat_y_net : std_logic_vector( 256-1 downto 0 );
+  signal logical4_y_net : std_logic;
+  signal clk_net : std_logic;
+  signal data_and_ready_y_net : std_logic_vector( 1-1 downto 0 );
+  signal cast_to_bool_y_net : std_logic_vector( 1-1 downto 0 );
+  signal s_tdata_net : std_logic_vector( 256-1 downto 0 );
+  signal delay_q_net : std_logic_vector( 1-1 downto 0 );
+  signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal rel_can_write_op_net : std_logic_vector( 1-1 downto 0 );
+  signal fifo_dout_net : std_logic_vector( 256-1 downto 0 );
   signal fifo_empty_net : std_logic;
   signal fifo_full_net : std_logic;
-  signal data_and_ready_y_net : std_logic_vector( 1-1 downto 0 );
-  signal pilot_concat_y_net : std_logic_vector( 256-1 downto 0 );
-  signal clk_net : std_logic;
-  signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
-  signal valid_or_y_net : std_logic_vector( 1-1 downto 0 );
   signal pilot2_op_net : std_logic_vector( 1-1 downto 0 );
-  signal rel_can_write_op_net : std_logic_vector( 1-1 downto 0 );
-  signal fifo_af_net : std_logic;
-  signal mux_y_net : std_logic_vector( 256-1 downto 0 );
-  signal delay_q_net : std_logic_vector( 1-1 downto 0 );
-  signal data_tvalid_net : std_logic_vector( 1-1 downto 0 );
-  signal cast_to_bool_y_net : std_logic_vector( 1-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal ce_net : std_logic;
-  signal fifo_dout_net : std_logic_vector( 256-1 downto 0 );
-  signal s_tdata_net : std_logic_vector( 256-1 downto 0 );
-  signal logical4_y_net : std_logic;
-  signal logical8_y_net : std_logic_vector( 1-1 downto 0 );
-  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
   signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
-  signal logical9_y_net : std_logic_vector( 1-1 downto 0 );
-  signal pilot_wr_y_net : std_logic_vector( 1-1 downto 0 );
-  signal logical3_y_net : std_logic_vector( 1-1 downto 0 );
   signal logical5_y_net : std_logic;
   signal register_q_net : std_logic_vector( 1-1 downto 0 );
-  signal rom_counter_op_net : std_logic_vector( 11-1 downto 0 );
-  signal rom3_data_net : std_logic_vector( 32-1 downto 0 );
-  signal rom_data_net : std_logic_vector( 32-1 downto 0 );
-  signal rom2_data_net : std_logic_vector( 32-1 downto 0 );
+  signal logical8_y_net : std_logic_vector( 1-1 downto 0 );
+  signal logical9_y_net : std_logic_vector( 1-1 downto 0 );
+  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal logical3_y_net : std_logic_vector( 1-1 downto 0 );
+  signal pilot_wr_y_net : std_logic_vector( 1-1 downto 0 );
   signal end_addr1_op_net : std_logic_vector( 11-1 downto 0 );
-  signal rom5_data_net : std_logic_vector( 32-1 downto 0 );
   signal pilot_counter_op_net : std_logic_vector( 11-1 downto 0 );
-  signal rom1_data_net : std_logic_vector( 32-1 downto 0 );
-  signal rom4_data_net : std_logic_vector( 32-1 downto 0 );
-  signal rom6_data_net : std_logic_vector( 32-1 downto 0 );
-  signal rom7_data_net : std_logic_vector( 32-1 downto 0 );
 begin
   m_valid <= valid_or_y_net;
   m_data <= mux_y_net;
@@ -6470,19 +6819,19 @@ entity otfs_tx_zp_ctrl is
   );
 end otfs_tx_zp_ctrl;
 architecture structural of otfs_tx_zp_ctrl is 
-  signal ce_net : std_logic;
-  signal reg_1_q_net : std_logic_vector( 1-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal clk_net : std_logic;
-  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
-  signal counter_7_val1_op_net : std_logic_vector( 1-1 downto 0 );
-  signal m1_op_net : std_logic_vector( 6-1 downto 0 );
-  signal zp_end1_op_net : std_logic_vector( 1-1 downto 0 );
   signal zp_length1_op_net : std_logic_vector( 3-1 downto 0 );
-  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
   signal zp_counter1_op_net : std_logic_vector( 3-1 downto 0 );
-  signal constant2_op_net : std_logic_vector( 1-1 downto 0 );
+  signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal m1_op_net : std_logic_vector( 6-1 downto 0 );
+  signal counter_7_val1_op_net : std_logic_vector( 1-1 downto 0 );
+  signal zp_end1_op_net : std_logic_vector( 1-1 downto 0 );
+  signal reg_1_q_net : std_logic_vector( 1-1 downto 0 );
   signal counter_m_data1_op_net : std_logic_vector( 6-1 downto 0 );
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
+  signal clk_net : std_logic;
+  signal ce_net : std_logic;
+  signal constant2_op_net : std_logic_vector( 1-1 downto 0 );
 begin
   is_zp <= reg_1_q_net;
   reset_net <= reset;
@@ -6612,89 +6961,89 @@ entity otfs_tx_struct is
   );
 end otfs_tx_struct;
 architecture structural of otfs_tx_struct is 
-  signal concat_y_net : std_logic_vector( 256-1 downto 0 );
-  signal data_tvalid_net : std_logic_vector( 1-1 downto 0 );
-  signal m_tready_net : std_logic_vector( 1-1 downto 0 );
   signal digital_gain_net : std_logic_vector( 16-1 downto 0 );
-  signal mux6_y_net_x0 : std_logic_vector( 32-1 downto 0 );
-  signal slice2_y_net_x0 : std_logic_vector( 1-1 downto 0 );
-  signal slice3_y_net_x1 : std_logic_vector( 1-1 downto 0 );
-  signal wr_end_rst_y_net : std_logic_vector( 1-1 downto 0 );
-  signal valid_y_net : std_logic_vector( 1-1 downto 0 );
-  signal mux7_y_net_x0 : std_logic_vector( 32-1 downto 0 );
-  signal ready_and_y_net : std_logic_vector( 1-1 downto 0 );
-  signal ce_net : std_logic;
-  signal addr_write_counter_op_net : std_logic_vector( 11-1 downto 0 );
-  signal valid_can_write_y_net : std_logic_vector( 1-1 downto 0 );
-  signal slice_y_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo5_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal slice1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal rel_can_write_op_net : std_logic_vector( 1-1 downto 0 );
-  signal relational_op_net : std_logic_vector( 1-1 downto 0 );
-  signal mux_y_net_x0 : std_logic_vector( 32-1 downto 0 );
-  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal not_zp1_y_net : std_logic_vector( 1-1 downto 0 );
-  signal wr_end_y_net : std_logic_vector( 1-1 downto 0 );
-  signal slice2_y_net_x1 : std_logic_vector( 1-1 downto 0 );
-  signal rel_can_read_op_net : std_logic_vector( 1-1 downto 0 );
-  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal data_and_ready_y_net : std_logic_vector( 1-1 downto 0 );
-  signal axi_fifo1_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal relational1_op_net : std_logic_vector( 1-1 downto 0 );
-  signal reinterpret3_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal s_tdata_net : std_logic_vector( 256-1 downto 0 );
-  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
+  signal concat_y_net : std_logic_vector( 256-1 downto 0 );
   signal reset_net : std_logic_vector( 1-1 downto 0 );
   signal reinterpret5_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal reinterpret4_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal m_tready_net : std_logic_vector( 1-1 downto 0 );
+  signal data_tvalid_net : std_logic_vector( 1-1 downto 0 );
+  signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
+  signal data_and_ready_y_net : std_logic_vector( 1-1 downto 0 );
+  signal s_tdata_net : std_logic_vector( 256-1 downto 0 );
+  signal slice2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_can_write_y_net : std_logic_vector( 1-1 downto 0 );
+  signal wr_end_rst_y_net : std_logic_vector( 1-1 downto 0 );
+  signal mux2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reinterpret3_output_port_net : std_logic_vector( 16-1 downto 0 );
+  signal axi_fifo1_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal mux3_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal slice1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal addr_read_bram3_op_net : std_logic_vector( 11-1 downto 0 );
+  signal slice6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal bitbasher_out_x0_net : std_logic_vector( 11-1 downto 0 );
+  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
+  signal mux5_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal rel_can_write_op_net : std_logic_vector( 1-1 downto 0 );
+  signal mux7_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_y_net : std_logic_vector( 1-1 downto 0 );
+  signal axi_fifo2_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal not_zp1_y_net : std_logic_vector( 1-1 downto 0 );
+  signal axi_fifo5_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal mux6_y_net : std_logic_vector( 32-1 downto 0 );
+  signal ce_net : std_logic;
+  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal mux2_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal slice_y_net : std_logic_vector( 32-1 downto 0 );
+  signal reg_1_q_net : std_logic_vector( 1-1 downto 0 );
   signal clk_net : std_logic;
   signal logical6_y_net : std_logic_vector( 1-1 downto 0 );
-  signal reg_1_q_net : std_logic_vector( 1-1 downto 0 );
-  signal mux1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo_m_axis_tlast_net : std_logic;
+  signal mux_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal wr_end_y_net : std_logic_vector( 1-1 downto 0 );
+  signal rel_can_read_op_net : std_logic_vector( 1-1 downto 0 );
   signal slice3_y_net_x0 : std_logic_vector( 1-1 downto 0 );
-  signal axi_fifo_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo4_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo6_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal address_reorder_out_x0_net : std_logic_vector( 11-1 downto 0 );
-  signal mux3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo3_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal logical_y_net_x0 : std_logic_vector( 1-1 downto 0 );
-  signal mux1_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal mux5_y_net : std_logic_vector( 32-1 downto 0 );
   signal logical2_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice2_y_net_x0 : std_logic_vector( 1-1 downto 0 );
+  signal mux7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo3_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal relational_op_net : std_logic_vector( 1-1 downto 0 );
+  signal mux4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo4_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
   signal mux_y_net_x1 : std_logic_vector( 32-1 downto 0 );
-  signal mux2_y_net_x0 : std_logic_vector( 32-1 downto 0 );
-  signal reinterpret4_output_port_net : std_logic_vector( 16-1 downto 0 );
-  signal mux3_y_net_x0 : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo2_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal mux4_y_net_x0 : std_logic_vector( 32-1 downto 0 );
-  signal mux5_y_net_x0 : std_logic_vector( 32-1 downto 0 );
-  signal axi_fifo7_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
-  signal valid_not_zp_y_net : std_logic_vector( 1-1 downto 0 );
-  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal pilot2_op_net : std_logic_vector( 1-1 downto 0 );
-  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice7_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal slice6_y_net : std_logic_vector( 32-1 downto 0 );
-  signal valid_and_y_net : std_logic_vector( 1-1 downto 0 );
-  signal cast_to_bool_y_net : std_logic_vector( 1-1 downto 0 );
-  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
-  signal valid_or_y_net : std_logic_vector( 1-1 downto 0 );
-  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal slice2_y_net_x1 : std_logic_vector( 1-1 downto 0 );
+  signal axi_fifo_m_axis_tlast_net : std_logic;
+  signal axi_fifo6_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal ready_and_y_net : std_logic_vector( 1-1 downto 0 );
+  signal slice3_y_net_x1 : std_logic_vector( 1-1 downto 0 );
+  signal addr_write_counter_op_net : std_logic_vector( 11-1 downto 0 );
+  signal mux6_y_net_x0 : std_logic_vector( 32-1 downto 0 );
   signal slice3_y_net : std_logic_vector( 32-1 downto 0 );
   signal slice4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal axi_fifo_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal address_reorder_out_x0_net : std_logic_vector( 11-1 downto 0 );
+  signal axi_fifo7_m_axis_tdata_net : std_logic_vector( 32-1 downto 0 );
+  signal relational1_op_net : std_logic_vector( 1-1 downto 0 );
+  signal mux1_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal mux4_y_net_x0 : std_logic_vector( 32-1 downto 0 );
+  signal slice5_y_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_or_y_net : std_logic_vector( 1-1 downto 0 );
+  signal logical_y_net_x0 : std_logic_vector( 1-1 downto 0 );
+  signal slice7_y_net : std_logic_vector( 32-1 downto 0 );
   signal mux_y_net : std_logic_vector( 256-1 downto 0 );
+  signal concat_ifft_out3_y_net : std_logic_vector( 32-1 downto 0 );
+  signal valid_not_zp_y_net : std_logic_vector( 1-1 downto 0 );
+  signal valid_and_y_net : std_logic_vector( 1-1 downto 0 );
   signal concat_ifft_out2_y_net : std_logic_vector( 32-1 downto 0 );
-  signal bitbasher_out_x0_net : std_logic_vector( 11-1 downto 0 );
+  signal concat_ifft_out4_y_net : std_logic_vector( 32-1 downto 0 );
+  signal pilot2_op_net : std_logic_vector( 1-1 downto 0 );
   signal concat_ifft_out5_y_net : std_logic_vector( 32-1 downto 0 );
-  signal logical_y_net : std_logic_vector( 1-1 downto 0 );
-  signal addr_read_bram3_op_net : std_logic_vector( 11-1 downto 0 );
-  signal slice2_y_net : std_logic_vector( 32-1 downto 0 );
+  signal cast_to_bool_y_net : std_logic_vector( 1-1 downto 0 );
+  signal concat_ifft_out7_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out1_y_net : std_logic_vector( 32-1 downto 0 );
+  signal concat_ifft_out6_y_net : std_logic_vector( 32-1 downto 0 );
 begin
   data_tvalid_net <= data_tvalid;
   digital_gain_net <= digital_gain;
@@ -6736,7 +7085,6 @@ begin
   dac_out : entity xil_defaultlib.otfs_tx_dac_out 
   port map (
     is_zp => reg_1_q_net,
-    s_valid => delay1_q_net,
     data_in0 => mux_y_net_x0,
     data_in1 => mux1_y_net,
     data_in2 => mux2_y_net,
@@ -6745,8 +7093,10 @@ begin
     data_in5 => mux5_y_net,
     data_in6 => mux6_y_net,
     data_in7 => mux7_y_net,
-    gain => digital_gain_net,
+    s_valid => delay1_q_net,
     m_ready => m_tready_net,
+    gain => digital_gain_net,
+    bank_to_read => slice2_y_net_x0,
     clk_1 => clk_net,
     ce_1 => ce_net,
     data_out => concat_y_net,
@@ -7011,7 +7361,7 @@ entity otfs_tx is
 end otfs_tx;
 architecture structural of otfs_tx is 
   attribute core_generation_info : string;
-  attribute core_generation_info of structural : architecture is "otfs_tx,sysgen_core_2025_1,{,compilation=IP Catalog,block_icon_display=Default,family=zynquplusRFSOC,part=xczu48dr,speed=-2-e,package=fsvg1517,synthesis_language=vhdl,hdl_library=xil_defaultlib,synthesis_strategy=Vivado Synthesis Defaults,implementation_strategy=Vivado Implementation Defaults,testbench=0,interface_doc=0,ce_clr=0,clock_period=52.0833,system_simulink_period=5.20833e-08,waveform_viewer=1,axilite_interface=0,ip_catalog_plugin=0,hwcosim_burst_mode=0,simulation_time=0,addsub=4,axi_fifo=8,bitbasher=2,concat=18,constant=24,convert=4,counter=15,delay=8,dpram=32,fifo=1,logical=52,mult=16,mux=26,register=4,reinterpret=94,relational=14,slice=76,sprom=8,xfft_v9_1=8,}";
+  attribute core_generation_info of structural : architecture is "otfs_tx,sysgen_core_2025_1,{,compilation=IP Catalog,block_icon_display=Default,family=zynquplusRFSOC,part=xczu48dr,speed=-2-e,package=fsvg1517,synthesis_language=vhdl,hdl_library=xil_defaultlib,synthesis_strategy=Vivado Synthesis Defaults,implementation_strategy=Vivado Implementation Defaults,testbench=0,interface_doc=0,ce_clr=0,clock_period=52.0833,system_simulink_period=5.20833e-08,waveform_viewer=1,axilite_interface=0,ip_catalog_plugin=0,hwcosim_burst_mode=0,simulation_time=0,addsub=4,axi_fifo=8,bitbasher=2,concat=18,constant=24,convert=4,counter=15,delay=9,dpram=32,fifo=1,logical=53,mult=16,mux=42,register=4,reinterpret=94,relational=14,shift=16,slice=76,sprom=8,xfft_v9_1=8,}";
   signal ce_1_net : std_logic;
   signal clk_1_net : std_logic;
 begin

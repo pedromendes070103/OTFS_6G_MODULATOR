@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % OTFS THEORY vs HARDWARE - POST-CHANNEL BER, EVM AND CONSTELLATION (4096-QAM)
 % =========================================================================
 % Does NOT clear the workspace: run this right after
@@ -74,6 +74,8 @@ chanParams.pathDopplerFreqs = chanParams.pathDopplers * 1/(N*T_sym);
 Es = mean(abs(pskmod(0:3,4,pi/4).^2));
 
 pilotBin = floor(N/2) + 1;   % Pdd (from main_calc) already has the pilot at this bin
+pilotGain = otfs_pilot_gain();              % x16 boost of the pilot frame (4-bit shift in the DAC Output Controller)
+pilotRef  = pilotGain * Pdd(1,pilotBin);    % pilot symbol as transmitted
 
 % Hard-decision demapper: undo fator_escala, demodulate, then undo the
 % column flip applied by generate_otfs_reference_signal.m
@@ -119,16 +121,18 @@ for idx = 1:length(SNR_vec)
         tx_bits_reais = output_matrix_16bit(idx_row_lfsr : idx_row_lfsr + (M*N/8) - 1, :);
 
         % --- Theory path: floating-point tx waveform through the channel ---
-        chOut_pilot_teo = awgn(dopplerChannel(txOut_s_Pdd, fsamp, chanParams), SNRdB, 'measured');
+        % The pilot frame carries the x16 boost of the DAC Output Controller, and the noise has a common level
+        % in both frames, set by the power of the data frame (see common/otfs_add_noise.m).
+        cleanData_teo = dopplerChannel(txOut_matrix(:,k), fsamp, chanParams);
+        chOut_pilot_teo = otfs_add_noise(dopplerChannel(txOut_s_Pdd*pilotGain, fsamp, chanParams), SNRdB, cleanData_teo);
         Ydd_pilot_teo = helperOTFSdemod(chOut_pilot_teo(1:numSamps), M, padLen, 0, 'ZP');
-        Hdd_teo = Ydd_pilot_teo * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0);
-        limiar_teo = 0.05 * max(abs(Hdd_teo(:)));
-        [lp, vp] = find(abs(Hdd_teo) >= limiar_teo);
+        Hdd_teo = Ydd_pilot_teo * conj(pilotRef) / (abs(pilotRef)^2 + n0);
+        [lp, vp] = otfs_detect_taps(Hdd_teo);
         chanEst_teo.pathGains = Hdd_teo(sub2ind(size(Hdd_teo), lp, vp));
         chanEst_teo.pathDelays = lp - 1;
         chanEst_teo.pathDopplers = vp - pilotBin;
 
-        chOut_data_teo = awgn(dopplerChannel(txOut_matrix(:,k), fsamp, chanParams), SNRdB, 'measured');
+        chOut_data_teo = otfs_add_noise(cleanData_teo, SNRdB, cleanData_teo);
         rxWindow_teo = chOut_data_teo(1:numSamps);
         G_teo = sparse(getG(M, N, chanEst_teo, padLen, 'ZP'));
         [y_teo, ~] = pcg((G_teo'*G_teo) + regularizacao * sum(abs(chanEst_teo.pathGains).^2), G_teo'*rxWindow_teo, 1e-8, 800);
@@ -143,16 +147,16 @@ for idx = 1:length(SNR_vec)
         hw_pilot = hw_stream((2*k-2)*frame_len+1 : (2*k-1)*frame_len);
         hw_data  = hw_stream((2*k-1)*frame_len+1 : 2*k*frame_len);
 
-        chOut_pilot_hw = awgn(dopplerChannel(hw_pilot, fsamp, chanParams), SNRdB, 'measured');
+        cleanData_hw = dopplerChannel(hw_data, fsamp, chanParams);
+        chOut_pilot_hw = otfs_add_noise(dopplerChannel(hw_pilot, fsamp, chanParams), SNRdB, cleanData_hw);
         Ydd_pilot_hw = helperOTFSdemod(chOut_pilot_hw(1:numSamps), M, padLen, 0, 'ZP');
-        Hdd_hw = Ydd_pilot_hw * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0);
-        limiar_hw = 0.05 * max(abs(Hdd_hw(:)));
-        [lp2, vp2] = find(abs(Hdd_hw) >= limiar_hw);
+        Hdd_hw = Ydd_pilot_hw * conj(pilotRef) / (abs(pilotRef)^2 + n0);
+        [lp2, vp2] = otfs_detect_taps(Hdd_hw);
         chanEst_hw.pathGains = Hdd_hw(sub2ind(size(Hdd_hw), lp2, vp2));
         chanEst_hw.pathDelays = lp2 - 1;
         chanEst_hw.pathDopplers = vp2 - pilotBin;
 
-        chOut_data_hw = awgn(dopplerChannel(hw_data, fsamp, chanParams), SNRdB, 'measured');
+        chOut_data_hw = otfs_add_noise(cleanData_hw, SNRdB, cleanData_hw);
         rxWindow_hw = chOut_data_hw(1:numSamps);
         G_hw = sparse(getG(M, N, chanEst_hw, padLen, 'ZP'));
         [y_hw, ~] = pcg((G_hw'*G_hw) + regularizacao * sum(abs(chanEst_hw.pathGains).^2), G_hw'*rxWindow_hw, 1e-8, 800);
@@ -192,7 +196,7 @@ hold on;
 semilogy(SNR_vec, berHw_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980], 'DisplayName', 'Hardware (Fixed-Point)');
 grid on;
 set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
-xlabel('SNR (dB)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
 ylabel('Bit Error Rate (BER)', 'FontWeight', 'normal');
 legend('Location', 'southwest');
 ylim([1e-4 1]);
@@ -205,8 +209,8 @@ plot(SNR_vec, evmTeo_vec, '-o', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0, 0.
 hold on;
 plot(SNR_vec, evmHw_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980], 'DisplayName', 'Hardware (Fixed-Point)');
 grid on;
-xlabel('SNR (dB)', 'FontWeight', 'normal');
-ylabel('EVM (%)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
+ylabel('EVM [%]', 'FontWeight', 'normal');
 legend('Location', 'northeast');
 hold off;
 exportgraphics(gcf, otfs_figpath('simulink', 'EVM_theory_vs_hardware_4096.pdf'), 'ContentType', 'vector');

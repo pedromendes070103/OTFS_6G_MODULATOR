@@ -3,12 +3,12 @@ function explore_evm3()
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4'); clear otfs_here
-d = load(otfs_datapath('iq_start.mat'));
+d = load(otfs_datapath('iq_pilot.mat'));
 Y = d.Y;
 M = 512; N = 32; padLen = 40; padType = 'ZP'; Fs = 153.6e6; blockToAnalyze = 25;
 [blocks_3d, output_matrix_16bit, num_blocks, ~, ~, ~, txOut_matrix] = generate_otfs_reference_signal(M, N, padLen);
 pilotBin = floor(N/2) + 1;
-Pdd = zeros(M,N); Pdd(1, pilotBin) = exp(1i*pi/4);
+Pdd = zeros(M,N); Pdd(1, pilotBin) = otfs_capture_pilot_gain('iq_pilot.mat') * exp(1i*pi/4);   % pilot amplitude of the capture (16 for the design, 1 for the earlier build)
 frame_len = size(txOut_matrix, 1);
 evmMeas = comm.EVM('Normalization', 'Average constellation power');
 rxRaw = Y(:); rxRaw_norm = rxRaw / rms(rxRaw);

@@ -45,7 +45,7 @@ Qinvf = @(p) sqrt(2) * erfcinv(2 * p);
 M = 512; N = 32; B = 153.6e6; df = B/M; fc = 3.5e9; padLen = 40; padType = 'ZP';
 pilotBin = floor(N/2)+1;
 Pdd_pilot = zeros(M,N);
-Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot x16 (see otfs_pilot_gain)
 
 [blocks_3d, output_matrix_16bit, num_blocks] = generate_otfs_reference_signal(M, N, padLen);
 
@@ -185,8 +185,8 @@ for si = plotIdx
         'DisplayName', sprintf('LEO, %.0f%% frac. Doppler', frac_shifts_pct(si)));
 end
 yline(target_ber, ':', 'Color', [0.4 0.4 0.4], 'LineWidth', 1.5, 'HandleVisibility', 'off');
-grid on; xlabel('SNR (dB)','FontSize',16); ylabel('Bit Error Rate (BER)','FontSize',16);
-ylim([target_ber/100 0.1]); legend('Location', 'southeast','FontSize',12);
+grid on; xlabel('SNR [dB]','FontSize',18); ylabel('Bit Error Rate (BER)','FontSize',18);
+ylim([target_ber/100 0.1]); legend('Location', 'southeast','FontSize',13);
 exportgraphics(gcf, otfs_figpath('reference_model', 'required_snr_ber_curves.pdf'), 'ContentType', 'vector');
 %%
 figure('Color', 'w', 'Position', [100, 100, 760, 460]);
@@ -195,8 +195,8 @@ for si = plotIdx
     plot(curveSNR{si}, curveEVM{si}, '-s', 'Color', cols(si,:), 'LineWidth', 1.5, 'MarkerSize', 5, ...
         'DisplayName', sprintf('LEO, %.0f%% frac. Doppler', frac_shifts_pct(si)));
 end
-grid on; xlabel('SNR (dB)','FontSize',16); ylabel('EVM (%)','FontSize',16);
-legend('Location', 'southeast','FontSize',12);
+grid on; xlabel('SNR [dB]','FontSize',8); ylabel('EVM [%]','FontSize',18);
+legend('Location', 'southeast','FontSize',13);
 exportgraphics(gcf, otfs_figpath('reference_model', 'required_snr_evm_curves.pdf'), 'ContentType', 'vector');
 %%
 figure('Color', 'w', 'Position', [100, 100, 640, 420]);
@@ -208,8 +208,8 @@ end
 yline(theory_req, '--', 'Color', 'k', 'LineWidth', 1.5, 'DisplayName', 'AWGN (theory)');
 xline(residual_pct, ':', 'Color', [0.4 0.4 0.4], 'LineWidth', 1.5, 'DisplayName', 'Pre-compensation residual');
 yline(check_snr_dB, ':', 'Color', [0.8500 0.3250 0.0980], 'LineWidth', 2, 'DisplayName', sprintf('%d dB', check_snr_dB));
-grid on; xlabel('Fractional Doppler shift (% of \Delta\nu)'); ylabel(sprintf('SNR required for BER = %.0e (dB)', target_ber));
-legend('Location', 'northwest');
+grid on; xlabel('Fractional Doppler shift (% of \Delta\nu)'); ylabel(sprintf('SNR required for BER = %.0e [dB]', target_ber));
+legend('Location', 'northwest','FontSize',13);
 exportgraphics(gcf, otfs_figpath('reference_model', 'required_snr_vs_fractional_doppler.pdf'), 'ContentType', 'vector');
 
 %% Helper functions
@@ -231,18 +231,21 @@ function [nErr, nBits, evmMean, nFr] = simulateFrames(snrdB, dopplerBin, maxFram
         nFr = f;
         Xgrid = ctx.blocks_3d(:, :, mod(f-1, ctx.num_blocks) + 1);
 
-        % Channel estimation from the (noisy) pilot
-        chPilot = awgn(dopplerChannel(txPilot, ctx.fsamp, cp), snrdB, 'measured');
+        % Data frame through the channel (its power sets the noise level of both frames)
+        txData = helperOTFSmod(Xgrid, padLen, padType);
+        cleanD = dopplerChannel(txData, ctx.fsamp, cp);
+
+        % Channel estimation from the (noisy) pilot (same noise power as the data frame, see otfs_add_noise)
+        chPilot = otfs_add_noise(dopplerChannel(txPilot, ctx.fsamp, cp), snrdB, cleanD);
         Ydd = helperOTFSdemod(chPilot(1:numSamps), M, padLen, 0, padType);
         Hdd = Ydd * conj(ctx.Pdd(1, ctx.pilotBin)) / (abs(ctx.Pdd(1, ctx.pilotBin))^2 + n0);
-        [lp, vp] = find(abs(Hdd) >= 0.05 * max(abs(Hdd(:))));
+        [lp, vp] = otfs_detect_taps(Hdd);
         est.pathGains = Hdd(sub2ind(size(Hdd), lp, vp));
         est.pathDelays = lp - 1;
         est.pathDopplers = vp - ctx.pilotBin;
 
         % Data frame, LMMSE equalization
-        txData = helperOTFSmod(Xgrid, padLen, padType);
-        chData = awgn(dopplerChannel(txData, ctx.fsamp, cp), snrdB, 'measured');
+        chData = otfs_add_noise(cleanD, snrdB, cleanD);
         G = sparse(getG(M, N, est, padLen, padType));
         [y, ~] = pcg((G'*G) + n0*speye(numSamps), G' * chData(1:numSamps), ctx.pcg_tol, ctx.pcg_maxit);
         Xhat = helperOTFSdemod(y, M, padLen, 0, padType);

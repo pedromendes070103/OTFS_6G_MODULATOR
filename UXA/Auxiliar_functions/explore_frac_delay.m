@@ -1,4 +1,4 @@
-function explore_frac_delay(blocksList, taus, fileName, outDir)
+﻿function explore_frac_delay(blocksList, taus, fileName, outDir)
 %EXPLORE_FRAC_DELAY  Tests whether a per-block fractional sampling delay explains the EVM "U".
 %   explore_frac_delay()
 %   explore_frac_delay(blocksList, taus, fileName, outDir)
@@ -28,14 +28,14 @@ function explore_frac_delay(blocksList, taus, fileName, outDir)
 %
 %   blocksList  block indices (default: all valid blocks)
 %   taus        delays to test, in samples (default -0.5:0.125:0.5)
-%   fileName    capture in data/uxa_captures (default 'iq_start.mat')
+%   fileName    capture in data/uxa_captures (default 'iq_pilot.mat')
 %   outDir      where to save figures (default <repo>/figures/<mode>/uxa_diagnostics)
 %% Repository bootstrap: locate the repository root from this file and select the code base (runs from any folder)
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4'); clear otfs_here
 if nargin < 2 || isempty(taus), taus = -0.5:0.125:0.5; end
-if nargin < 3 || isempty(fileName), fileName = 'iq_start.mat'; end
+if nargin < 3 || isempty(fileName), fileName = 'iq_pilot.mat'; end
 if nargin < 4 || isempty(outDir), outDir = fileparts(otfs_figpath('uxa_diagnostics', 'x')); end
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 taus = taus(:).';
@@ -46,7 +46,7 @@ if ~any(taus == 0), taus = sort([taus 0]); end
 M = 512; N = 32; padLen = 40; padType = 'ZP'; Fs = 153.6e6;
 [blocks_3d, output_matrix_16bit, num_blocks, ~, ~, ~, txOut_matrix] = generate_otfs_reference_signal(M, N, padLen);
 pilotBin = floor(N/2) + 1;
-Pdd = zeros(M,N); Pdd(1, pilotBin) = exp(1i*pi/4);
+Pdd = zeros(M,N); Pdd(1, pilotBin) = otfs_capture_pilot_gain(fileName) * exp(1i*pi/4);   % pilot amplitude of the capture (16 for the design, 1 for the earlier build)
 frame_len = size(txOut_matrix, 1);
 Meff = padLen + M;
 evmMeas = comm.EVM('Normalization', 'Average constellation power');
@@ -71,7 +71,7 @@ rxRaw_dc = double(rxRaw) - mean(double(rxRaw));
 t_full = (0:length(rxRaw_dc)-1)' / Fs;
 rxWindow_raw0 = rxRaw_dc(init_data:init_data+frame_len-1);
 t_janela = (0:length(rxWindow_raw0)-1)'/Fs;
-cfo_test = -35000:20:35000;
+cfo_test = -3500:1:-1000;
 metrica = zeros(size(cfo_test));
 for k = 1:length(cfo_test)
     rx_corr = rxWindow_raw0 .* exp(-1i*2*pi*cfo_test(k)*t_janela);
@@ -155,13 +155,13 @@ blk = blocksList(:);
 fig1 = figure('Color','w','Units','centimeters','Position',[2 2 18 10]);
 plot(blk(ok), evmAll(ok,tau0Idx), '-o', 'LineWidth', 1.5, 'MarkerSize', 5, 'Color', [0.75 0.2 0.1]); hold on;
 plot(blk(ok), evmBestV(ok), '-s', 'LineWidth', 1.5, 'MarkerSize', 5, 'Color', [0 0.2 0.5]);
-xlabel('Transmitted Block Index'); ylabel('EVM (%)'); grid on;
+xlabel('Transmitted Block Index'); ylabel('EVM [%]'); grid on;
 legend('\tau = 0', 'best \tau per block', 'Location', 'northoutside', 'Orientation', 'horizontal');
 exportgraphics(fig1, fullfile(outDir, 'diag_frac_delay_evm.pdf'), 'ContentType', 'vector');
 
 fig2 = figure('Color','w','Units','centimeters','Position',[2 2 18 10]);
 plot(blk(ok), tauBest(ok), '-o', 'LineWidth', 1.5, 'MarkerSize', 5, 'Color', [0 0.2 0.5]);
-xlabel('Transmitted Block Index'); ylabel('Best fractional delay (samples)'); grid on;
+xlabel('Transmitted Block Index'); ylabel('Best fractional delay [samples]'); grid on;
 ylim([min(taus) max(taus)]);
 exportgraphics(fig2, fullfile(outDir, 'diag_frac_delay_tau.pdf'), 'ContentType', 'vector');
 fprintf('\nFigures written to: %s\n', outDir);

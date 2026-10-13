@@ -23,7 +23,7 @@ padType = 'ZP';
 % Pilot matrix definition
 pilotBin = floor(N/2)+1;
 Pdd_pilot = zeros(M,N);
-Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot x16 (see otfs_pilot_gain)
 
 %% LFSR-based reference sequence generation (see generate_otfs_reference_signal.m)
 [blocks_3d, output_matrix_16bit, num_blocks] = generate_otfs_reference_signal(M, N, padLen);
@@ -60,7 +60,8 @@ disp(['For v = ', num2str(v_kmh_target), ' km/h, use pathDopplers index: ', num2
 
 k_d_integer = round(k_d);
 disp(['Rounded to nearest integer grid bin: ', num2str(k_d_integer)]);
-chanParams.pathDopplers = [k_d,k_d,k_d,k_d];
+% chanParams.pathDopplers = [k_d,k_d,k_d,k_d];
+chanParams.pathDopplers = [k_d_integer,k_d_integer,k_d_integer,k_d_integer];
 
 %% Calculate delay index
 % 1. Define the physical delays in nanoseconds (3GPP Dense Urban LOS 10 deg)
@@ -106,8 +107,8 @@ custom_demapper = @(Grid) ...
 
 %% SNR sweep initialization
 num_max_tramas_teste = 1000;
-SNR_vec = 0:2:20;
-% SNR_vec = 18;
+% SNR_vec = 0:2:20;
+SNR_vec = 18;
 berOTFS_vec = zeros(length(SNR_vec), 1);
 evmOTFS_vec = zeros(length(SNR_vec), 1);
 evmMeas = comm.EVM('Normalization', 'Average constellation power');
@@ -127,16 +128,19 @@ for idx = 1:length(SNR_vec)
         idx_trama_matriz = mod(num_tramas - 1, num_blocks) + 1;
         Xgrid = blocks_3d(:, :, idx_trama_matriz);
 
+        % Data frame through the channel (its power sets the noise level of both frames)
+        txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
+        dopplerOut_otfs_d = dopplerChannel(txOut_otfs_d, fsamp, chanParams);
+
         % --- Phase A: channel estimation, using the ideal software-generated
         %     pilot Pdd_pilot (no externally-simulated tx stream needed) ---
         txOut_pilot = helperOTFSmod(Pdd_pilot, padLen, padType);
         dopplerOut_pilot = dopplerChannel(txOut_pilot, fsamp, chanParams);
-        chOut_pilot = awgn(dopplerOut_pilot, SNRdB, 'measured');
+        chOut_pilot = otfs_add_noise(dopplerOut_pilot, SNRdB, dopplerOut_otfs_d);   % same noise power as the data frame
         Ydd_pilot = helperOTFSdemod(chOut_pilot(1:numSamps), M, padLen, 0, padType);
 
         Hdd = Ydd_pilot * conj(Pdd_pilot(1,pilotBin)) / (abs(Pdd_pilot(1,pilotBin))^2 + n0);
-        limiar = 0.05 * max(abs(Hdd(:)));
-        [lp,vp] = find(abs(Hdd) >= limiar);
+        [lp, vp] = otfs_detect_taps(Hdd);
 
         % Linear indexing via sub2ind, robust even if lp/vp lengths differ (diag() would not be)
         indices_lineares = sub2ind(size(Hdd), lp, vp);
@@ -145,9 +149,7 @@ for idx = 1:length(SNR_vec)
         chanEst.pathDopplers = vp - pilotBin;
 
         % --- Phase B: data transmission ---
-        txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
-        dopplerOut_otfs_d = dopplerChannel(txOut_otfs_d, fsamp, chanParams);
-        chOut_otfs_d = awgn(dopplerOut_otfs_d, SNRdB, 'measured');
+        chOut_otfs_d = otfs_add_noise(dopplerOut_otfs_d, SNRdB, dopplerOut_otfs_d);
         rxWindow = chOut_otfs_d(1:numSamps);
 
         % LMMSE equalization

@@ -20,7 +20,7 @@ validation_block_names = {'OR', 'Delay', 'To Workspace15'};
 validation_blocks = {};
 for b = 1:numel(validation_block_names)
     candidate = [mem_dd_path, '/', validation_block_names{b}];
-    if ~isempty(find_system(mem_dd_path, 'SearchDepth', 1, 'Name', validation_block_names{b}))
+    if ~isempty(find_system(mem_dd_path, 'SearchDepth', 1, 'IncludeCommented', 'on', 'Name', validation_block_names{b}))
         validation_blocks{end+1} = candidate; %#ok<AGROW>
     else
         fprintf('   Warning: expected validation block "%s" not found - skipping it.\n', candidate);

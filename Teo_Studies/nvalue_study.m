@@ -81,7 +81,7 @@ for idx = 1:length(N_values)
     % Pilot matrix definition
     pilotBin = floor(N/2)+1;
     Pdd_pilot = zeros(M,N);
-    Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+    Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot x16 (see otfs_pilot_gain)
 
     % Shared LFSR -> QPSK -> MxN reference grid generation (see generate_otfs_reference_signal.m)
     linhas_por_trama = (M * N) / 8;
@@ -122,14 +122,17 @@ for idx = 1:length(N_values)
         idx_trama_matriz = mod(num_tramas - 1, num_blocks) + 1;
         Xgrid = blocks_3d(:, :, idx_trama_matriz);
 
-        % --- Phase A: channel estimation (theoretical pilot) ---
+        % Data frame through the channel (its power sets the noise level of both frames)
+        txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
+        cleanData = dopplerChannel(txOut_otfs_d, fsamp, chanParams);
+
+        % --- Phase A: channel estimation (theoretical pilot, same noise power as the data frame) ---
         txOut_pilot = helperOTFSmod(Pdd_pilot, padLen, padType);
-        chOut_pilot = awgn(dopplerChannel(txOut_pilot, fsamp, chanParams), SNRdB, 'measured');
+        chOut_pilot = otfs_add_noise(dopplerChannel(txOut_pilot, fsamp, chanParams), SNRdB, cleanData);
         Ydd_pilot = helperOTFSdemod(chOut_pilot(1:numSamps), M, padLen, 0, padType);
 
         Hdd = Ydd_pilot * conj(Pdd_pilot(1,pilotBin)) / (abs(Pdd_pilot(1,pilotBin))^2 + n0);
-        limiar = 0.05 * max(abs(Hdd(:)));
-        [lp, vp] = find(abs(Hdd) >= limiar);
+        [lp, vp] = otfs_detect_taps(Hdd);
 
         % Linear indexing via sub2ind, robust even if lp/vp lengths differ (diag() would not be)
         indices_lineares = sub2ind(size(Hdd), lp, vp);
@@ -138,8 +141,7 @@ for idx = 1:length(N_values)
         chanEst.pathDopplers = vp - pilotBin;
 
         % --- Phase B: data transmission ---
-        txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
-        chOut_otfs_d = awgn(dopplerChannel(txOut_otfs_d, fsamp, chanParams), SNRdB,'measured');
+        chOut_otfs_d = otfs_add_noise(cleanData, SNRdB, cleanData);
         rxWindow = chOut_otfs_d(1:numSamps);
 
         % LMMSE equalization
@@ -179,47 +181,13 @@ for idx = 1:length(N_values)
         N_values(idx), berOTFS_vec(idx), evmOTFS_vec(idx));
 end
 
-%% Plot A: log-scale BER, wide figure
-berOTFS_clean = berOTFS_vec;
-FS = 14;  % single font size for tick numbers, axis labels and legends (change here only)
-set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesLabelFontSizeMultiplier', 1, 'DefaultLegendFontSize', FS);
-figure('Name', 'OTFS Influence of N', 'Color', [1 1 1]);
-set(gcf, 'Position', [100, 100, 600, 500]);
-
-% --- Left axis: uncoded BER (log scale) ---
-yyaxis left
-ylim([1.5e-5 1.5e-4]);
-semilogy(N_values, berOTFS_clean, '-o', 'LineWidth', 2, 'MarkerSize', 7, ...
-    'Color', [0 0.4470 0.7410], 'MarkerFaceColor', [0 0.4470 0.7410]);
-ylabel('Bit Error Rate (BER)', 'FontWeight', 'normal', 'Color', [0 0.4470 0.7410]);
-set(gca, 'YColor', [0 0.4470 0.7410]);
-grid on;
-set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
-
-% --- Right axis: EVM ---
-yyaxis right
-ylim([24 28]);
-plot(N_values, evmOTFS_vec, '-s', 'LineWidth', 2, 'MarkerSize', 7, ...
-    'Color', [0.8500 0.3250 0.0980], 'MarkerFaceColor', [0.8500 0.3250 0.0980]);
-ylabel('Error Vector Magnitude (EVM) [%]', 'FontWeight', 'normal', 'Color', [0.8500 0.3250 0.0980]);
-set(gca, 'YColor', [0.8500 0.3250 0.0980]);
-
-xlabel('Number of OTFS subsymbols N', 'FontWeight', 'normal');
-xlim([10 260]);
-
-h1 = findobj(gca, 'Type', 'line');
-legend([h1(2), h1(1)], {'Uncoded BER', 'EVM'}, 'Location', 'southeast');
-
-exportgraphics(gcf, otfs_figpath('reference_model', 'OTFS_N_Influence_logBER.pdf'), 'ContentType', 'vector');
-disp('Plot saved successfully as "OTFS_N_Influence_logBER.pdf"!');
-
-%% Plot B: linear-scale BER, compact figure
+%% Plot linear-scale BER
 figure('Name', 'OTFS Influence of N', 'Color', [1 1 1]);
 set(gcf, 'Position', [100, 100, 750, 300]);
 
 % --- Left axis: uncoded BER (linear scale highlights the flat trend when BER is tiny) ---
 yyaxis left
-plot(N_values, berOTFS_clean, '-o', 'LineWidth', 2, 'MarkerSize', 7, ...
+plot(N_values, berOTFS_vec, '-o', 'LineWidth', 2, 'MarkerSize', 7, ...
     'Color', [0 0.4470 0.7410], 'MarkerFaceColor', [0 0.4470 0.7410]);
 ylabel('BER', 'FontWeight', 'normal', 'Color', [0 0.4470 0.7410]);
 set(gca, 'YColor', [0 0.4470 0.7410]);

@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % OTFS 4096-QAM HARDWARE VALIDATION (Pre-IFFT, After-IFFT, DAC)
 % =========================================================================
 % Adapted from Sim_Studies/main_OTFS_pipeline.m's validation flow (4-QAM):
@@ -106,7 +106,7 @@ txOut_complex_DAC = double(txOut_real_int)/scaling_factor + 1i*(double(txOut_ima
 txOut_f = txOut_complex_DAC(1:(31*2*(M+padLen)*N));
 
 num_cols = 31;
-pdd_teo = txOut_s_Pdd;
+pdd_teo = txOut_s_Pdd * otfs_pilot_gain();   % the DAC output is downstream of the 4-bit shift of the pilot frame (x16)
 pdd_matrix = repmat(pdd_teo, 1, num_cols);
 combined_matrix = [pdd_matrix; txOut_matrix(:, 1:num_cols)];
 teo_f = combined_matrix(:)*1.5;
@@ -137,7 +137,7 @@ Xhat_otfs_sim = [];
 
 for k = 1:num_data_frames
     data_block = txOut_matrix(:, mod(k-1, num_blocks) + 1);
-    teo_stream((2*k-2)*frame_len+1 : (2*k-1)*frame_len) = txOut_s_Pdd;
+    teo_stream((2*k-2)*frame_len+1 : (2*k-1)*frame_len) = txOut_s_Pdd * otfs_pilot_gain();   % pilot frame carries the x16 boost (data does not)
     teo_stream((2*k-1)*frame_len+1 : 2*k*frame_len) = data_block;
 
     hw_data_frame = hw_stream((2*k-1)*frame_len+1 : 2*k*frame_len);
@@ -166,8 +166,8 @@ grid on;
 set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xlim([-fsamp_new/2e6, fsamp_new/2e6]);
 ylim([-120 10]);
-xlabel('Frequency (MHz)', 'FontSize', 12, 'FontWeight', 'normal');
-ylabel('Normalized PSD (dB)', 'FontSize', 12, 'FontWeight', 'normal');
+xlabel('Frequency [MHz]', 'FontSize', 12, 'FontWeight', 'normal');
+ylabel('Normalized PSD [dB]', 'FontSize', 12, 'FontWeight', 'normal');
 legend('Location', 'southoutside', 'FontSize', 10);
 exportgraphics(gcf, otfs_figpath('simulink', 'PSD_sim_4096.pdf'), 'ContentType', 'vector');
 

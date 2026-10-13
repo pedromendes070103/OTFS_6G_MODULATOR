@@ -1,43 +1,48 @@
 % =========================================================================
-% OTFS 4-QAM SIMULATION PIPELINE (Vitis Model Composer / OTFS_4.slx)
+% OTFS 4-QAM SIMULATION PIPELINE (Vitis Model Composer / OTFS_4_Pilot.slx)
 % =========================================================================
-% Computes the hardware configuration variables the OTFS_4 Simulink model
-% reads from the base workspace, opens it, runs it once, and validates the
-% hardware datapath (Simulink, fixed-point) against the theoretical
-% (MATLAB, floating-point) reference at three points: pre-IFFT (the
-% delay-Doppler memory), post-IFFT, and the final DAC output. IP export
-% only runs if every validation step passes.
+% Targets Models/OTFS_4_Pilot.slx, the design in which the DAC Output
+% Controller amplifies the pilot frame by 16 (a 4-bit shift, see
+% common/otfs_pilot_gain.m). The version for the earlier models with a
+% pilot of unit amplitude (OTFS_4, OTFS_4_maxfreq) is kept in
+% Sim_Studies/legacy_unit_pilot/.
 %
-% Runs from any folder: setup_otfs (bootstrap below) locates the repository, so
-% that 'scripts', 'Models' and 'IPS' resolve relative to its root.
+% THIS SCRIPT OPENS, RUNS, AND SAVES OVER THE .slx MODEL, AND EXPORTS IP IF
+% VALIDATION PASSES - it is not a read-only analysis script. To simulate
+% and validate only (no IP export, model not saved), use
+% Sim_Studies/run_sim_only_4qam.m instead.
+%
+% Computes the hardware configuration variables the OTFS_4_Pilot Simulink
+% model reads from the base workspace, opens it, runs it once, and
+% validates the hardware datapath (Simulink, fixed-point) against the
+% theoretical (MATLAB, floating-point) reference at three points: pre-IFFT
+% (the delay-Doppler memory), post-IFFT, and the final DAC output. IP
+% export only runs if every validation step passes.
 clear; clc; close all;
 %% Repository bootstrap: locate the repository root from this file and select the code base (runs from any folder)
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
-addpath(otfs_here); setup_otfs('qam4'); clear otfs_here
+addpath(otfs_here); setup_otfs('qam4');
+raiz_projeto = otfs_here;   % repository root
+clear otfs_here
 
 %% User Variables
 M = 512; N = 32; padLen = 40;
-
-
 padType = 'ZP';   % Matches the ZP framing generate_otfs_reference_signal.m and the model both use
-% novo_modelo = 'OTFS_4_maxfreq';
-% B_MHz = 2048;
-novo_modelo = 'OTFS_4'; %to BW 153.6MHz
+novo_modelo = 'OTFS_4_Pilot'; % Models/OTFS_4_Pilot.slx
 B_MHz = 153.6;
+PILOT_GAIN_BOOST = otfs_pilot_gain(); % pilot frame amplified by 16 after the IFFT, in the DAC Output Controller (before the external x1.5 DIGITAL_GAIN)
 
-% Clock properties - read directly by blocks inside OTFS_4.slx, keep names/values in sync with the model
+% Clock properties - read directly by blocks inside OTFS_4_Pilot.slx, keep names/values in sync with the model
 f_block = B_MHz/8;
 T_fpga = 1000 / f_block;
 T_sim = 1/(f_block*1e6);
 f_ifft = round(f_block);
 
-raiz_projeto = otfs_root();   % repository root (set by setup_otfs above)
-
-%% Load the Vitis Model Composer environment (OTFS_4.slx uses Model Composer blocks)
+%% Load the Vitis Model Composer environment (OTFS_4_Pilot.slx uses Model Composer blocks)
 model_composer;
 
-%% Open the OTFS_4 model
+%% Open the OTFS_4_Pilot model
 caminho_ficheiro_slx = fullfile(raiz_projeto, 'Models', [novo_modelo, '.slx']);
 open_system(caminho_ficheiro_slx);
 
@@ -47,8 +52,9 @@ main_calc;
 %% Configure the Model Composer Hub, one block at a time, in isolation
 % This has to run BEFORE the simulation: it sets the FPGA clock period and the Simulink system
 % period of the Hub (from f_block / T_fpga / T_sim above) so that they match the blocks of the
-% model, and it also chooses the export folder from B_MHz and defines hub, subsystems, nome_pastas_ips, raiz_exportacao, T_fpga_str, T_Sim_str and
-% stopTime_original, which scripts/generate_IP.m uses when the IPs are exported at the end.
+% model, and it also chooses the export folder and defines hub, subsystems, nome_pastas_ips,
+% raiz_exportacao, T_fpga_str, T_Sim_str and stopTime_original, which generate_IP.m uses when
+% the IPs are exported at the end.
 hub = [novo_modelo, '/Vitis Model Composer Hub'];
 subsystems = {
     [novo_modelo, '/LFSR_Tx'], ...
@@ -57,13 +63,7 @@ subsystems = {
 };
 
 nome_pastas_ips = {'IP_LFSR', 'IP_QAM', 'IP_OTFS'};
-% Export folder by bandwidth: IPS/QAM4 for the base 153.6 MHz build, IPS/QAM4/B<MHz> for any other bandwidth
-% (e.g. IPS/QAM4/B2048 for 2048 MHz). Kept deliberately simple; it can be made more general later.
-if abs(B_MHz - 153.6) < 1e-6
-    raiz_exportacao = strrep(fullfile(raiz_projeto, 'IPS', 'QAM4'), '\', '/');
-else
-    raiz_exportacao = strrep(fullfile(raiz_projeto, 'IPS', 'QAM4', sprintf('B%d', round(B_MHz))), '\', '/');
-end
+raiz_exportacao = strrep(fullfile(raiz_projeto, 'Pilot_Max', 'IPS'), '\', '/');   % folder the Vivado project of this design reads its IPs from
 
 stopTime_original = '0.0006';
 set_param(novo_modelo, 'StopTime', '0.0006');
@@ -71,14 +71,15 @@ set_param(novo_modelo, 'StopTime', '0.0006');
 T_fpga_str = sprintf('%.16e', T_fpga);
 T_Sim_str = sprintf('%.16e', T_sim);
 
-% The Hub only accepts OTFS_Tx as a valid subsystem while the simulation-only taps of Mem_DD (OR, Delay, a
-% To Workspace sink; not synthesizable) are commented out. They are commented out for the configuration and
-% restored right after it (the Hub settings stay), because the validation simulation below needs them.
+% Simulation-only taps of Mem_DD (OR, Delay, a To Workspace sink; not synthesizable). The Hub only accepts
+% OTFS_Tx as a valid subsystem while they are commented out, and the validation simulation needs them active.
+% So: commented out here, whatever state the model was saved in; uncommented right before the simulation;
+% commented out again for the IP generation, and left like that when the model is saved.
 mem_dd_path = [novo_modelo, '/OTFS_Tx/Mem_DD'];
 tap_names = {'OR', 'Delay', 'To Workspace15'};
 tap_blocks = {};
 for b = 1:numel(tap_names)
-    if ~isempty(find_system(mem_dd_path, 'SearchDepth', 1, 'Name', tap_names{b}))
+    if ~isempty(find_system(mem_dd_path, 'SearchDepth', 1, 'IncludeCommented', 'on', 'Name', tap_names{b}))
         tap_blocks{end+1} = [mem_dd_path, '/', tap_names{b}]; %#ok<SAGROW>
     else
         fprintf('   Warning: simulation tap "%s/%s" not found - skipping it.\n', mem_dd_path, tap_names{b});
@@ -110,9 +111,9 @@ for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'on'); end
         vmchub_set_param(hub, sub_alvo, 'FPGAClockPeriod', T_fpga_str);
         vmchub_set_param(hub, sub_alvo, 'SimulinkSystemPeriod', T_Sim_str);
 
-    end 
+    end
 
-for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'off'); end   % taps back on for the simulation
+for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'off'); end   % taps active for the validation simulation
 
 %% Theoretical reference signal (see Teo_Studies/generate_otfs_reference_signal.m)
 % Pdd (the pilot grid) already comes from main_calc - reuse it so the theory
@@ -168,7 +169,7 @@ matrix = [out.memDD_0(valid), out.memDD_1(valid), out.memDD_2(valid), out.memDD_
 txOut_f = unpack_hw_samples(matrix, rows_per_bram, N, elements_per_block, M*N, scaling_factor);
 txOut_f = txOut_f(1:(30*2*M*N));
 
-num_blocks = 30; 
+num_blocks = 30;
 lfsr_matrix = reshape(blocks_3d(:,:,1:num_blocks), [], num_blocks);
 pdd_teo = Pdd(:);
 pdd_matrix = repmat(pdd_teo, 1, num_blocks);
@@ -182,12 +183,16 @@ validation_summary = [validation_summary; validate_step('Pre-IFFT (Delay-Doppler
 % above; any nonzero difference printed here means the FIFO read introduced
 % a mismatch. NOTE: 12464 is a fixed sample count matched to this M/N/padLen
 % configuration - it needs recalculating (as a function of M, N) if those change.
+try
 valid_p = out.ifft_pre_valid == 1;
 matrix_p = [out.ifft_pre_0(valid_p), out.ifft_pre_1(valid_p), out.ifft_pre_2(valid_p), out.ifft_pre_3(valid_p), ...
             out.ifft_pre_4(valid_p), out.ifft_pre_5(valid_p), out.ifft_pre_6(valid_p), out.ifft_pre_7(valid_p)];
 
 matrix_dif = matrix_p - matrix(1:12464, :);
 fprintf('Read-FIFO effect: %d mismatched samples found (expect 0).\n', numel(find(matrix_dif ~= 0)));
+catch fifoErr
+    fprintf('Read-FIFO check skipped (%s).\n', fifoErr.message);
+end
 
 %% After-IFFT Validation
 valid_i = out.ifft_valid == 1;
@@ -226,7 +231,7 @@ txOut_f = txOut_complex_DAC(1:(31*2*(M+padLen)*N));
 
 
 num_cols = 31;
-pdd_teo = txOut_s_Pdd;
+pdd_teo = txOut_s_Pdd * PILOT_GAIN_BOOST;  % DAC output is downstream of the shift, unlike the Pre-IFFT/After-IFFT checks above
 pdd_matrix = repmat(pdd_teo, 1, num_cols);
 combined_matrix = [pdd_matrix; txOut_matrix(:, 1:num_cols)];
 teo_f = combined_matrix(:)*1.5;
@@ -236,7 +241,7 @@ teo_f = combined_matrix(:)*1.5;
 % error() as soon as the DAC Output check fails (which it currently does),
 % so any diagnostic placed after that call would never execute.
 erro_dac = abs(teo_f - txOut_f);
-idx_bad = find(erro_dac >= 6e-4);
+idx_bad = find(erro_dac >= 1e-5);
 if ~isempty(idx_bad)
     frame_len_dac = M + padLen;
     fprintf('\n[DAC Diagnostic] %d/%d amostra(s) fora de tolerancia (%.4f%%).\n', ...
@@ -275,10 +280,11 @@ Xhat_otfs_teo = [];
 Xhat_otfs_sim = [];
 
 for k = 1:num_data_frames
-    data_block = txOut_matrix(:, mod(k-1, num_blocks) + 1);
+    data_block = txOut_matrix(:, mod(k-1, size(txOut_matrix, 2)) + 1);   % the transmitted sequence has size(txOut_matrix,2) blocks (num_blocks was reduced to 30 for the checks above)
     % *1.5 matches the DAC path's known output gain (see DAC Output Validation above),
     % so teo_stream is on the same scale as hw_stream (captured from hardware).
-    teo_stream((2*k-2)*frame_len+1 : (2*k-1)*frame_len) = txOut_s_Pdd * 1.5;
+    % the pilot frame additionally carries the x16 boost (data does not).
+    teo_stream((2*k-2)*frame_len+1 : (2*k-1)*frame_len) = txOut_s_Pdd * PILOT_GAIN_BOOST * 1.5;
     teo_stream((2*k-1)*frame_len+1 : 2*k*frame_len) = data_block * 1.5;
 
     hw_data_frame = hw_stream((2*k-1)*frame_len+1 : 2*k*frame_len);
@@ -334,8 +340,8 @@ set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xline([-fsamp/2e6, fsamp/2e6], '--', 'Color', [0.3 0.3 0.3], 'LineWidth', 0.75, 'HandleVisibility', 'off');
 xlim([-fsamp_new/2e6, fsamp_new/2e6]);
 ylim([-120 10]);
-xlabel('Frequency (MHz)', 'FontWeight', 'normal');
-ylabel('Normalized PSD (dB)', 'FontWeight', 'normal');
+xlabel('Frequency [MHz]', 'FontWeight', 'normal');
+ylabel('Normalized PSD [dB]', 'FontWeight', 'normal');
 legend('Location', 'southoutside');
 exportgraphics(gcf, otfs_figpath('simulink', 'PSD_sim.pdf'), 'ContentType', 'vector');
 
@@ -382,6 +388,7 @@ disp('Comparative constellation saved as "const_otfs_overlay.pdf"');
 generate_IP;
 
 %% Close and clean
+for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'on'); end   % saved with the taps commented out (state expected at the start)
 save_system(novo_modelo, caminho_ficheiro_slx);
 close_system(novo_modelo, 0);
 

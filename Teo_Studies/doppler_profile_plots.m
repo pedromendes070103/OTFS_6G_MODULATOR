@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % LEO DYNAMIC DOPPLER PROFILE - VISUALIZATION
 % =========================================================================
 % Plots the instantaneous Doppler shift of a LEO pass, both zoomed into a
@@ -47,8 +47,8 @@ text(mean(t_frame_vec([idx_max idx_min]))*1e6, (fd_max+fd_min)/2, ...
     sprintf('  \\DeltaDoppler = %.2f Hz', doppler_span_hz), 'FontWeight', 'bold', 'FontSize', 14);
 hold off;
 grid on;
-xlabel('Time within window (\mus)');
-ylabel('Doppler Shift (Hz)');
+xlabel('Time within window [\mus]');
+ylabel('Doppler Shift [Hz]');
 exportgraphics(gcf, otfs_figpath('reference_model', 'doppler_frame_drift.pdf'), 'ContentType', 'vector');
 
 fprintf('Doppler drift across %d frames (%.1f us): %.2f Hz (max-min), %.4f%% of one frame''s Doppler resolution\n', ...
@@ -70,12 +70,12 @@ rate_pass = gradient(fd_pass, t_pass); % Hz/s
 figure('Name', 'Full-Pass LEO Doppler Profile and Rate', 'Color', 'w', 'Position', [100 100 600 420]);
 yyaxis left
 h_fd = plot(t_pass, fd_pass/1e3, 'LineWidth', 2, 'Color', [0 0.4470 0.7410]);
-ylabel('Doppler frequency (kHz)');
+ylabel('Doppler frequency [kHz]');
 set(gca, 'YColor', [0 0.4470 0.7410]);
 
 yyaxis right
 h_rate = plot(t_pass, rate_pass, '--', 'LineWidth', 1.5, 'Color', [0.8500 0.3250 0.0980]);
-ylabel('Doppler Rate (Hz/s)');
+ylabel('Doppler Rate [Hz/s]');
 set(gca, 'YColor', [0.8500 0.3250 0.0980]);
 
 % Align both y-axes: round limits/ticks, same number of intervals on both sides,
@@ -89,7 +89,7 @@ yyaxis right; ylim([lo_r hi_r]); yticks(linspace(lo_r, hi_r, n_int+1));
 grid on;
 set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xline(0, ':', 'Zenith (Max Doppler Rate)', 'Color', [0.3 0.3 0.3], 'LabelVerticalAlignment', 'bottom');
-xlabel('Time relative to the zenith (s)');
+xlabel('Time relative to the zenith [s]');
 legend([h_fd h_rate], {'Doppler frequency', 'Doppler rate'}, ...
     'Location', 'southoutside', 'Orientation', 'horizontal');
 

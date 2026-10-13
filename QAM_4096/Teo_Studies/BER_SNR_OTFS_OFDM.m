@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % SIMULADOR OTFS vs OFDM - ALTA PERFORMANCE (PCG & SPARSE) - 4096-QAM
 % =========================================================================
 % Same OTFS-vs-OFDM comparison as the 4-QAM version, with fresh random
@@ -204,7 +204,7 @@ figure('Name', 'OFDM vs OTFS Comparison (4096-QAM)', 'Position', [100, 100, 700,
 semilogy(SNR_vec, berOFDM_vec, '-o', 'LineWidth', 2, 'MarkerSize', 8, 'DisplayName', 'OFDM');
 hold on; grid on;
 semilogy(SNR_vec, berOTFS_vec, '-s', 'LineWidth', 2, 'MarkerSize', 8, 'DisplayName', 'OTFS (LMMSE)');
-xlabel('SNR (dB)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
 ylabel('Bit Error Rate (BER)', 'FontWeight', 'normal');
 legend('Location', 'southwest');
 set(gca, 'YScale', 'log'); ylim([1e-5 1]); hold off;

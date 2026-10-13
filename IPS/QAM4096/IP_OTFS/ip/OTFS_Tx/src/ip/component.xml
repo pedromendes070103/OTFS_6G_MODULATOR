@@ -72,7 +72,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>d2723ca2</spirit:value>
+            <spirit:value>1ed0a36f</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -88,7 +88,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>d2723ca2</spirit:value>
+            <spirit:value>1ed0a36f</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -468,7 +468,7 @@
       <spirit:file>
         <spirit:name>hdl/otfs_tx.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_cea04af1</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_a98d82d4</spirit:userFileType>
         <spirit:logicalName>xil_defaultlib</spirit:logicalName>
       </spirit:file>
     </spirit:fileSet>
@@ -646,13 +646,13 @@
         <xilinx:xpmLibrary>XPM_FIFO</xilinx:xpmLibrary>
         <xilinx:xpmLibrary>XPM_CDC</xilinx:xpmLibrary>
       </xilinx:xpmLibraries>
-      <xilinx:coreRevision>421006223</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-09-22T18:55:58Z</xilinx:coreCreationDateTime>
+      <xilinx:coreRevision>422490719</xilinx:coreRevision>
+      <xilinx:coreCreationDateTime>2026-10-09T22:30:42Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2024.2</xilinx:xilinxVersion>
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="7555651c"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="926c2178"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="5b7e8903"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="a7199438"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="27ad16ff"/>
     </xilinx:packagingInfo>

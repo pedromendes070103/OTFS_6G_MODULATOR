@@ -7,7 +7,7 @@ function explore_evm()
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4'); clear otfs_here
-d = load(otfs_datapath('iq_start.mat'));
+d = load(otfs_datapath('iq_pilot.mat'));
 Y = d.Y;
 
 M = 512; N = 32; padLen = 40; padType = 'ZP';
@@ -19,7 +19,7 @@ blockToAnalyze = 25;
 
 pilotBin = floor(N/2) + 1;
 Pdd = zeros(M,N);
-Pdd(1, pilotBin) = exp(1i*pi/4);
+Pdd(1, pilotBin) = otfs_capture_pilot_gain('iq_pilot.mat') * exp(1i*pi/4);   % pilot amplitude of the capture (16 for the design, 1 for the earlier build)
 frame_len = size(txOut_matrix, 1);
 evmMeas = comm.EVM('Normalization', 'Average constellation power');
 
@@ -55,7 +55,7 @@ n0_real = 1/10^(snr_insitu_dB/10);
 fprintf('In-situ SNR: %.2f dB, n0_real=%.4e\n', snr_insitu_dB, n0_real);
 
 % --- CFO search (coarse, as in pratic_demod.m) ---
-cfo_test = -35000:20:35000;
+cfo_test = -3500:1:-1000;
 metrica = zeros(size(cfo_test));
 for k = 1:length(cfo_test)
     rx_corr = rxWindow_raw .* exp(-1i*2*pi*cfo_test(k)*t_janela);

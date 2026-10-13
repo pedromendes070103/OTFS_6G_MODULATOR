@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % UXA CAPTURE THROUGH A SIMULATED STATIC LEO CHANNEL - BER, EVM, CONSTELLATION
 % =========================================================================
 % Does NOT clear the workspace: run this right after UXA/pratic_demod.m
@@ -60,9 +60,12 @@ chanParams.pathDopplerFreqs = chanParams.pathDopplers * 1/(N*T_sym);
 Es = mean(abs(pskmod(0:3,4,pi/4).^2));
 
 %% SNR sweep
-SNR_vec = 0:5:40;
+SNR_vec = [0 5 10 13 15 18 20 25 30 35 40];
 snr_for_constellation = 20;
 if ~exist('num_max_tramas_teste', 'var'), num_max_tramas_teste = 100; end   % Monte Carlo trials per SNR point (set a smaller value before running for a quick test)
+if ~exist('K_taps', 'var'), K_taps = 8; end   % delay-Doppler bins kept in the pilot-based channel estimate (margin above the 4 known injected paths)
+
+I_MN = speye(Meff*N);   % same size every trial - built once here instead of 900 times inside the loop below
 
 berUXA_vec = zeros(length(SNR_vec), 1);
 evmUXA_vec = zeros(length(SNR_vec), 1);
@@ -78,27 +81,29 @@ for idx = 1:length(SNR_vec)
 
         idx_start_data = hist_atraso(k) + 1;
         idx_start_pilot = idx_start_data - frame_len;
-        hw_pilot = rxRaw_cfo(idx_start_pilot : idx_start_pilot + frame_len - 1);
-        hw_data  = rxRaw_cfo(idx_start_data  : idx_start_data  + frame_len - 1);
+        tau_b = tauOf(idx_start_pilot);   % fractional-delay correction (clock drift), same value for pilot and data
+        hw_pilot = fracDelayFrame(rxRaw_cfo, idx_start_pilot, frame_len, tau_b);
+        hw_data  = fracDelayFrame(rxRaw_cfo, idx_start_data, frame_len, tau_b);
 
         Xgrid = blocks_3d(:, :, k);
         start_row = (k-1) * (M*N/8) + 1;
         tx_bits_reais = output_matrix_16bit(start_row : start_row + (M*N/8) - 1, :);
 
         % --- Push the real captured pilot/data through the simulated LEO channel ---
-        chOut_pilot = awgn(dopplerChannel(hw_pilot, fsamp, chanParams), SNRdB, 'measured');
+        % The noise has the same level in both frames, set by the power of the data frame (common/otfs_add_noise.m)
+        cleanData = dopplerChannel(hw_data, fsamp, chanParams);
+        chOut_pilot = otfs_add_noise(dopplerChannel(hw_pilot, fsamp, chanParams), SNRdB, cleanData);
         Ydd_pilot = helperOTFSdemod(chOut_pilot(1:Meff*N), M, padLen, 0, padType);
         Hdd = Ydd_pilot * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0);
-        limiar = 0.05 * max(abs(Hdd(:)));
-        [lp, vp] = find(abs(Hdd) >= limiar);
+        [lp, vp] = otfs_detect_taps(Hdd);   % bins above the noise-aware threshold (common/otfs_detect_taps.m)
         chanEst.pathGains = Hdd(sub2ind(size(Hdd), lp, vp));
         chanEst.pathDelays = lp - 1;
         chanEst.pathDopplers = vp - pilotBin;
 
-        chOut_data = awgn(dopplerChannel(hw_data, fsamp, chanParams), SNRdB, 'measured');
+        chOut_data = otfs_add_noise(cleanData, SNRdB, cleanData);
         rxWindow = chOut_data(1:Meff*N);
         G = sparse(getG(M, N, chanEst, padLen, padType));
-        [y_otfs, ~] = pcg((G'*G) + n0*sum(abs(chanEst.pathGains).^2)*speye(Meff*N), G'*rxWindow, 1e-3, 100);
+        [y_otfs, ~] = pcg((G'*G) + n0*sum(abs(chanEst.pathGains).^2)*I_MN, G'*rxWindow, 1e-3, 100);
         Xhat_otfs = helperOTFSdemod(y_otfs, M, padLen, 0, padType);
 
         total_evm = total_evm + evmMeas(Xgrid(:), Xhat_otfs(:));
@@ -133,10 +138,10 @@ grid on; set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 
 yyaxis right
 plot(SNR_vec, evmUXA_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980]);
-ylabel('EVM (%)', 'FontWeight', 'normal');
+ylabel('EVM [%]', 'FontWeight', 'normal');
 set(gca, 'YColor', [0.8500 0.3250 0.0980]);
 
-xlabel('SNR (dB)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
 exportgraphics(gcf, otfs_figpath('uxa', 'UXA_static_LEO_BER_EVM.pdf'), 'ContentType', 'vector');
 
 %% Post-channel constellation
@@ -184,4 +189,24 @@ function G = getG(M,N,chanParams,padLen,padType)
         vec = g(l+1, :);
         G = G + spdiags(vec(:), -l, MN, MN);
     end
+end
+
+function chanEst = estimateTopKTaps(Hdd, pilotBin, numTaps)
+%ESTIMATETOPKTAPS Keep the NUMTAPS delay-Doppler bins with the largest magnitude
+%   Unlike a magnitude threshold (which keeps anywhere from a handful to
+%   hundreds of bins depending on the noise realization - cheap at high SNR
+%   but expensive and unpredictable at low SNR), this always keeps exactly
+%   NUMTAPS bins, bounding the cost of building G and solving PCG at every
+%   SNR point. The kept bins are not required to be adjacent or to share a
+%   Doppler column, so - unlike UXA/pratic_demod.m's estimateMultipathTaps,
+%   which only looks at delay bins next to the single strongest one, suited
+%   to its single-leaky-path bench scenario - this correctly captures a
+%   channel with several genuinely separated multipath clusters, such as
+%   the 4-path LEO model injected by this script.
+    [~, order] = sort(abs(Hdd(:)), 'descend');
+    idxKeep = order(1:numTaps);
+    [lp, vp] = ind2sub(size(Hdd), idxKeep);
+    chanEst.pathGains = Hdd(idxKeep);
+    chanEst.pathDelays = lp - 1;
+    chanEst.pathDopplers = vp - pilotBin;
 end

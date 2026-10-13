@@ -36,14 +36,14 @@ common = {'common'};
 switch mode
     case 'qam4'
         dirs = {'Teo_Studies', 'Sim_Studies', 'scripts', 'UXA', fullfile('UXA', 'Auxiliar_functions'), ...
-                'Viv_Studies', 'Extra', 'Automation', fullfile('ILA', '03092026')};
+                'Viv_Studies', 'Extra', 'Automation', 'ILA'};
     case 'qam4096'
         dirs = {fullfile('QAM_4096', 'Teo_Studies'), fullfile('QAM_4096', 'Sim_Studies'), ...
-                fullfile('QAM_4096', 'scripts'), fullfile('QAM_4096', 'UXA'), fullfile('QAM_4096', 'ILA'), ...
-                fullfile('UXA', 'Auxiliar_functions')};
+                fullfile('QAM_4096', 'scripts'), fullfile('QAM_4096', 'UXA'), 'ILA', ...
+                fullfile('QAM_4096', 'UXA', 'Auxiliar_functions'), fullfile('UXA', 'Auxiliar_functions')};
 end
 for k = [common, dirs]
-    addpath(fullfile(here, k{1}));
+    if isfolder(fullfile(here, k{1})), addpath(fullfile(here, k{1})); end   % some folders are not part of the public repository
 end
 setappdata(0, 'otfs_root', here);
 setappdata(0, 'otfs_mode', mode);

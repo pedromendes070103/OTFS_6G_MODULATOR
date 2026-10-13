@@ -9,9 +9,9 @@
 % scripts/validation.m). IP export only runs if every validation step
 % passes.
 %
-% Assumes MATLAB's current folder is OTFS_Clean - the project root SHARED
-% with the 4-QAM pipeline (Models/ and IPS/ live there), not QAM_4096
-% itself. QAM_4096-specific scripts/Teo_Studies resolve one level down.
+% Runs from any folder: the bootstrap below locates the repository root,
+% so that Models/ and IPS/ (shared with the 4-QAM pipeline) and the
+% QAM_4096-specific scripts/Teo_Studies all resolve correctly.
 clear; clc; close all;
 %% Repository bootstrap: locate the repository root from this file and select the code base (runs from any folder)
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
@@ -73,7 +73,7 @@ mem_dd_path = [novo_modelo, '/OTFS_Tx/Mem_DD'];
 tap_names = {'OR', 'Delay', 'To Workspace15'};
 tap_blocks = {};
 for b = 1:numel(tap_names)
-    if ~isempty(find_system(mem_dd_path, 'SearchDepth', 1, 'Name', tap_names{b}))
+    if ~isempty(find_system(mem_dd_path, 'SearchDepth', 1, 'IncludeCommented', 'on', 'Name', tap_names{b}))
         tap_blocks{end+1} = [mem_dd_path, '/', tap_names{b}]; %#ok<SAGROW>
     else
         fprintf('   Warning: simulation tap "%s/%s" not found - skipping it.\n', mem_dd_path, tap_names{b});
@@ -109,5 +109,6 @@ validation;
 generate_IP;
 
 %% Close and clean
+for b = 1:numel(tap_blocks), set_param(tap_blocks{b}, 'Commented', 'on'); end   % saved with the taps commented out (state expected at the start)
 save_system(novo_modelo, caminho_ficheiro_slx);
 close_system(novo_modelo, 0);

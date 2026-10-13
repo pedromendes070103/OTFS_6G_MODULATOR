@@ -813,6 +813,35 @@ use xil_defaultlib.conv_pkg.all;
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
+entity sysgen_logical_eda83f758c is
+  port (
+    d0 : in std_logic_vector((1 - 1) downto 0);
+    d1 : in std_logic_vector((1 - 1) downto 0);
+    y : out std_logic_vector((1 - 1) downto 0);
+    clk : in std_logic;
+    ce : in std_logic;
+    clr : in std_logic);
+end sysgen_logical_eda83f758c;
+architecture behavior of sysgen_logical_eda83f758c
+is
+  signal d0_1_24: std_logic;
+  signal d1_1_27: std_logic;
+  signal bit_2_27: std_logic;
+  signal fully_2_1_bitnot: std_logic;
+begin
+  d0_1_24 <= d0(0);
+  d1_1_27 <= d1(0);
+  bit_2_27 <= d0_1_24 and d1_1_27;
+  fully_2_1_bitnot <= not bit_2_27;
+  y <= std_logic_to_vector(fully_2_1_bitnot);
+end behavior;
+
+library xil_defaultlib;
+use xil_defaultlib.conv_pkg.all;
+
+library IEEE;
+use IEEE.std_logic_1164.all;
+use IEEE.numeric_std.all;
 entity sysgen_mux_d3a117e483 is
   port (
     sel : in std_logic_vector((1 - 1) downto 0);
@@ -846,6 +875,47 @@ begin
     end case;
   end process proc_switch_6_1;
   y <= std_logic_to_vector(unregy_join_6_1);
+end behavior;
+
+library xil_defaultlib;
+use xil_defaultlib.conv_pkg.all;
+
+library IEEE;
+use IEEE.std_logic_1164.all;
+use IEEE.numeric_std.all;
+entity sysgen_mux_050a867209 is
+  port (
+    sel : in std_logic_vector((1 - 1) downto 0);
+    d0 : in std_logic_vector((16 - 1) downto 0);
+    d1 : in std_logic_vector((16 - 1) downto 0);
+    y : out std_logic_vector((16 - 1) downto 0);
+    clk : in std_logic;
+    ce : in std_logic;
+    clr : in std_logic);
+end sysgen_mux_050a867209;
+architecture behavior of sysgen_mux_050a867209
+is
+  signal sel_1_20: std_logic;
+  signal d0_1_24: std_logic_vector((16 - 1) downto 0);
+  signal d1_1_27: std_logic_vector((16 - 1) downto 0);
+  signal sel_internal_2_1_convert: std_logic_vector((1 - 1) downto 0);
+  signal unregy_join_6_1: std_logic_vector((16 - 1) downto 0);
+begin
+  sel_1_20 <= sel(0);
+  d0_1_24 <= d0;
+  d1_1_27 <= d1;
+  sel_internal_2_1_convert <= cast(std_logic_to_vector(sel_1_20), 0, 1, 0, xlUnsigned);
+  proc_switch_6_1: process (d0_1_24, d1_1_27, sel_internal_2_1_convert)
+  is
+  begin
+    case sel_internal_2_1_convert is 
+      when "0" =>
+        unregy_join_6_1 <= d0_1_24;
+      when others =>
+        unregy_join_6_1 <= d1_1_27;
+    end case;
+  end process proc_switch_6_1;
+  y <= unregy_join_6_1;
 end behavior;
 
 library xil_defaultlib;
@@ -902,6 +972,48 @@ use xil_defaultlib.conv_pkg.all;
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
+entity sysgen_shift_cd365ae267 is
+  port (
+    ip : in std_logic_vector((16 - 1) downto 0);
+    op : out std_logic_vector((16 - 1) downto 0);
+    clk : in std_logic;
+    ce : in std_logic;
+    clr : in std_logic);
+end sysgen_shift_cd365ae267;
+architecture behavior of sysgen_shift_cd365ae267
+is
+  signal ip_1_23: signed((16 - 1) downto 0);
+  type array_type_op_mem_46_20 is array (0 to (1 - 1)) of signed((16 - 1) downto 0);
+  signal op_mem_46_20: array_type_op_mem_46_20 := (
+    0 => "0000000000000000");
+  signal op_mem_46_20_front_din: signed((16 - 1) downto 0);
+  signal op_mem_46_20_back: signed((16 - 1) downto 0);
+  signal op_mem_46_20_push_front_pop_back_en: std_logic;
+  signal cast_internal_ip_36_3_convert: signed((16 - 1) downto 0);
+begin
+  ip_1_23 <= std_logic_vector_to_signed(ip);
+  op_mem_46_20_back <= op_mem_46_20(0);
+  proc_op_mem_46_20: process (clk)
+  is
+    variable i: integer;
+  begin
+    if (clk'event and (clk = '1')) then
+      if ((ce = '1') and (op_mem_46_20_push_front_pop_back_en = '1')) then
+        op_mem_46_20(0) <= op_mem_46_20_front_din;
+      end if;
+    end if;
+  end process proc_op_mem_46_20;
+  cast_internal_ip_36_3_convert <= s2s_cast(ip_1_23, 11, 16, 15);
+  op_mem_46_20_push_front_pop_back_en <= '0';
+  op <= signed_to_std_logic_vector(cast_internal_ip_36_3_convert);
+end behavior;
+
+library xil_defaultlib;
+use xil_defaultlib.conv_pkg.all;
+
+library IEEE;
+use IEEE.std_logic_1164.all;
+use IEEE.numeric_std.all;
 entity sysgen_constant_6354fb532b is
   port (
     op : out std_logic_vector((32 - 1) downto 0);
@@ -913,35 +1025,6 @@ architecture behavior of sysgen_constant_6354fb532b
 is
 begin
   op <= "00000000000000000000000000000000";
-end behavior;
-
-library xil_defaultlib;
-use xil_defaultlib.conv_pkg.all;
-
-library IEEE;
-use IEEE.std_logic_1164.all;
-use IEEE.numeric_std.all;
-entity sysgen_logical_eda83f758c is
-  port (
-    d0 : in std_logic_vector((1 - 1) downto 0);
-    d1 : in std_logic_vector((1 - 1) downto 0);
-    y : out std_logic_vector((1 - 1) downto 0);
-    clk : in std_logic;
-    ce : in std_logic;
-    clr : in std_logic);
-end sysgen_logical_eda83f758c;
-architecture behavior of sysgen_logical_eda83f758c
-is
-  signal d0_1_24: std_logic;
-  signal d1_1_27: std_logic;
-  signal bit_2_27: std_logic;
-  signal fully_2_1_bitnot: std_logic;
-begin
-  d0_1_24 <= d0(0);
-  d1_1_27 <= d1(0);
-  bit_2_27 <= d0_1_24 and d1_1_27;
-  fully_2_1_bitnot <= not bit_2_27;
-  y <= std_logic_to_vector(fully_2_1_bitnot);
 end behavior;
 
 library xil_defaultlib;

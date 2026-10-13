@@ -6,7 +6,7 @@ function uxa_require_workspace()
 %   capture_file / Y that you defined before), in the caller's workspace.
 required = {'rxRaw_cfo', 'hist_atraso', 'hist_pico', 'limiar_pico', 'frame_len', ...
     'blocks_3d', 'output_matrix_16bit', 'Pdd', 'pilotBin', 'num_blocks', ...
-    'custom_demapper', 'evmMeas', 'Meff', 'M', 'N', 'padLen', 'padType'};
+    'custom_demapper', 'evmMeas', 'Meff', 'M', 'N', 'padLen', 'padType', 'tauOf'};
 if ~all(ismember(required, evalin('caller', 'who')))
     fprintf('The pratic_demod workspace is not available: running pratic_demod first.\n');
     evalin('caller', 'pratic_demod');

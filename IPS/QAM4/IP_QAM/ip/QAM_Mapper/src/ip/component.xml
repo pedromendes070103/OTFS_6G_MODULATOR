@@ -279,7 +279,7 @@ mmediate dependency {} format bool minimum {} maximum {}} value false}}}}}}</spi
       <spirit:file>
         <spirit:name>hdl/qam_mapper.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_7cb97e9c</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_d4d9578b</spirit:userFileType>
         <spirit:logicalName>xil_defaultlib</spirit:logicalName>
       </spirit:file>
     </spirit:fileSet>
@@ -394,8 +394,8 @@ mmediate dependency {} format bool minimum {} maximum {}} value false}}}}}}</spi
         <xilinx:xpmLibrary>XPM_FIFO</xilinx:xpmLibrary>
         <xilinx:xpmLibrary>XPM_CDC</xilinx:xpmLibrary>
       </xilinx:xpmLibraries>
-      <xilinx:coreRevision>421000393</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-09-22T15:33:22Z</xilinx:coreCreationDateTime>
+      <xilinx:coreRevision>421869263</xilinx:coreRevision>
+      <xilinx:coreCreationDateTime>2026-10-02T16:54:31Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2025.1</xilinx:xilinxVersion>

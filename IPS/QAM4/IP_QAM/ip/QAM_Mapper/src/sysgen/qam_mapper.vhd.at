@@ -1,0 +1,102 @@
+{
+  'Line_105' => {
+    'CodeInstance' => 'qam_mapper_struct/rom3',
+    'Instance' => 'rom3',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/ROM3'
+  },
+  'Line_120' => {
+    'CodeInstance' => 'qam_mapper_struct/rom4',
+    'Instance' => 'rom4',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/ROM4'
+  },
+  'Line_135' => {
+    'CodeInstance' => 'qam_mapper_struct/rom5',
+    'Instance' => 'rom5',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/ROM5'
+  },
+  'Line_150' => {
+    'CodeInstance' => 'qam_mapper_struct/rom6',
+    'Instance' => 'rom6',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/ROM6'
+  },
+  'Line_165' => {
+    'CodeInstance' => 'qam_mapper_struct/rom7',
+    'Instance' => 'rom7',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/ROM7'
+  },
+  'Line_180' => {
+    'CodeInstance' => 'qam_mapper_struct/slice',
+    'Instance' => 'slice',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Slice'
+  },
+  'Line_191' => {
+    'CodeInstance' => 'qam_mapper_struct/slice1',
+    'Instance' => 'slice1',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Slice1'
+  },
+  'Line_202' => {
+    'CodeInstance' => 'qam_mapper_struct/slice2',
+    'Instance' => 'slice2',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Slice2'
+  },
+  'Line_213' => {
+    'CodeInstance' => 'qam_mapper_struct/slice3',
+    'Instance' => 'slice3',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Slice3'
+  },
+  'Line_224' => {
+    'CodeInstance' => 'qam_mapper_struct/slice4',
+    'Instance' => 'slice4',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Slice4'
+  },
+  'Line_235' => {
+    'CodeInstance' => 'qam_mapper_struct/slice5',
+    'Instance' => 'slice5',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Slice5'
+  },
+  'Line_246' => {
+    'CodeInstance' => 'qam_mapper_struct/slice6',
+    'Instance' => 'slice6',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Slice6'
+  },
+  'Line_257' => {
+    'CodeInstance' => 'qam_mapper_struct/slice7',
+    'Instance' => 'slice7',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Slice7'
+  },
+  'Line_285' => {
+    'CodeInstance' => 'qam_mapper_default_clock_driver/clockdriver',
+    'Instance' => 'clockdriver',
+    'SimulinkInstance' => ''
+  },
+  'Line_318' => {
+    'CodeInstance' => 'qam_mapper_default_clock_driver',
+    'Instance' => 'qam_mapper_default_clock_driver',
+    'SimulinkInstance' => ''
+  },
+  'Line_326' => {
+    'CodeInstance' => 'qam_mapper_struct',
+    'Instance' => 'qam_mapper_struct',
+    'SimulinkInstance' => 'QAM_Mapper'
+  },
+  'Line_45' => {
+    'CodeInstance' => 'qam_mapper_struct/concat',
+    'Instance' => 'concat',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/Concat'
+  },
+  'Line_60' => {
+    'CodeInstance' => 'qam_mapper_struct/rom',
+    'Instance' => 'rom',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/ROM'
+  },
+  'Line_75' => {
+    'CodeInstance' => 'qam_mapper_struct/rom1',
+    'Instance' => 'rom1',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/ROM1'
+  },
+  'Line_90' => {
+    'CodeInstance' => 'qam_mapper_struct/rom2',
+    'Instance' => 'rom2',
+    'SimulinkInstance' => 'OTFS_4/QAM_Mapper/ROM2'
+  }
+}

@@ -113,6 +113,9 @@ function [blocks_3d, output_matrix_16bit, num_blocks, fator_escala, tx_stream_fi
         Pdd = zeros(M, N);
         Pdd(1, pilotBin) = exp(1i*pi/4);
         y_s_pdd = ifft(Pdd, [], 2);
+        % Pilot boost (x16), applied after the Zak transform as in the DAC Output Controller of the
+        % modulator (a 4-bit shift of the pilot frame); the delay-Doppler grid itself keeps magnitude 1.
+        y_s_pdd = y_s_pdd * otfs_pilot_gain();
         y_zp_s_pdd = [y_s_pdd; zeros(padLen, size(y_s_pdd, 2))];
         tx_stream_pdd = y_zp_s_pdd(:);
     end

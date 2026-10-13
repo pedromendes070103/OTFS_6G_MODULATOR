@@ -1,4 +1,4 @@
-function channel_leo_static_fast(outDir, best_block_only, num_max_tramas_teste)
+﻿function R = channel_leo_static_fast(outDir, best_block_only, num_max_tramas_teste, capture_file, pilot_boost, two_sided)
 %CHANNEL_LEO_STATIC_FAST  UXA capture through a simulated static LEO channel.
 %   channel_leo_static_fast()
 %   channel_leo_static_fast(outDir)
@@ -24,7 +24,12 @@ if nargin < 2 || isempty(best_block_only), best_block_only = 25; end
 if nargin < 3 || isempty(num_max_tramas_teste), num_max_tramas_teste = 20; end
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 
-S = precursor_for_leo();
+if nargin < 4, capture_file = []; end   % optional: another capture and its pilot amplitude, e.g. ('iq_start.mat', 1) for the unit-pilot build
+if nargin < 5, pilot_boost = []; end
+if nargin < 6, two_sided = []; end      % optional [taps before, taps after] the strongest path: taps read in the time domain around
+                                        % the pilot impulse (chain response and paths together), kept when above the noise.
+                                        % Valid here because all the injected paths share one Doppler shift. [] = threshold on the DD grid.
+S = precursor_for_leo(capture_file, pilot_boost);
 rxRaw_cfo = S.rxRaw_cfo; hist_atraso = S.hist_atraso; frame_len = S.frame_len;
 blocks_3d = S.blocks_3d; output_matrix_16bit = S.output_matrix_16bit;
 Pdd = S.Pdd; pilotBin = S.pilotBin; custom_demapper = S.custom_demapper;
@@ -94,18 +99,20 @@ for idx = 1:length(SNR_vec)
         tx_bits_reais = output_matrix_16bit(start_row : start_row + (M*N/8) - 1, :);
 
         % --- Push the real captured pilot/data through the simulated LEO channel ---
-        chOut_pilot = awgn(dopplerChannel(hw_pilot, fsamp, chanParams), SNRdB, 'measured');
+        % The noise has the same level in both frames, set by the power of the data frame (common/otfs_add_noise.m)
+        cleanData = dopplerChannel(hw_data, fsamp, chanParams);
+        chOut_pilot = otfs_add_noise(dopplerChannel(hw_pilot, fsamp, chanParams), SNRdB, cleanData);
         Ydd_pilot = helperOTFSdemod(chOut_pilot(1:Meff*N), M, padLen, 0, padType);
         Hdd = Ydd_pilot * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0);
-        limiar = 0.05 * max(abs(Hdd(:)));
-        [lp, vp] = find(abs(Hdd) >= limiar);
+        [lp, vp] = otfs_detect_taps(Hdd);
         chanEst.pathGains = Hdd(sub2ind(size(Hdd), lp, vp));
         chanEst.pathDelays = lp - 1;
         chanEst.pathDopplers = vp - pilotBin;
+        if ~isempty(two_sided), chanEst = twoSidedTapsAboveNoise(chOut_pilot(1:Meff*N), Hdd, pilotBin, M, N, padLen, two_sided); end
 
-        chOut_data = awgn(dopplerChannel(hw_data, fsamp, chanParams), SNRdB, 'measured');
+        chOut_data = otfs_add_noise(cleanData, SNRdB, cleanData);
         rxWindow = chOut_data(1:Meff*N);
-        G = sparse(getG(M, N, chanEst, padLen, padType));
+        if isempty(two_sided), G = sparse(getG(M, N, chanEst, padLen, padType)); else, G = getGtwoSided(M, N, chanEst, padLen); end
         [y_otfs, ~] = pcg((G'*G) + n0*sum(abs(chanEst.pathGains).^2)*speye(Meff*N), G'*rxWindow, 1e-3, 100);
         Xhat_otfs = helperOTFSdemod(y_otfs, M, padLen, 0, padType);
 
@@ -141,20 +148,24 @@ grid on; set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 
 yyaxis right
 plot(SNR_vec, evmUXA_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980]);
-ylabel('EVM (%)', 'FontWeight', 'normal');
+ylabel('EVM [%]', 'FontWeight', 'normal');
 set(gca, 'YColor', [0.8500 0.3250 0.0980]);
 
-xlabel('SNR (dB)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
 exportgraphics(gcf, fullfile(outDir, 'UXA_static_LEO_BER_EVM.pdf'), 'ContentType', 'vector');
 
 %% Post-channel constellation
+idealPts = exp(1i*(pi/4 + (0:3)*pi/2));   % the 4 ideal QPSK points (+-sqrt(2)/2 +-sqrt(2)/2i, unit energy)
 figure('Color', 'w', 'Position', [100, 100, 500, 500]);
-plot(real(Xhat_otfs_plot(:)), imag(Xhat_otfs_plot(:)), '.', 'Color', [0, 0.2, 0.5], 'MarkerSize', 6);
+plot(real(Xhat_otfs_plot(:)), imag(Xhat_otfs_plot(:)), '.', 'Color', [0, 0.2, 0.5], 'MarkerSize', 3); hold on;
+plot(real(idealPts), imag(idealPts), 'x', 'Color', [0.85 0 0], 'MarkerSize', 8, 'LineWidth', 1.5);
 axis([-1.5 1.5 -1.5 1.5]); axis square; grid on;
-xlabel('In-Phase (I)'); ylabel('Quadrature (Q)');
+set(gca, 'FontSize', 14);
+xlabel('In-Phase (I)', 'FontSize', 16); ylabel('Quadrature (Q)', 'FontSize', 16);
 exportgraphics(gcf, fullfile(outDir, 'UXA_static_LEO_constellation_18dB.pdf'), 'ContentType', 'vector');
 
 fprintf('\nFigures written to: %s\n', outDir);
+R = struct('SNR', SNR_vec(:), 'BER', berUXA_vec, 'EVM', evmUXA_vec);
 end
 
 %% Helper Functions
@@ -194,5 +205,38 @@ function G = getG(M,N,chanParams,padLen,padType)
     for l = unique(chanParams.pathDelays(:)).'
         vec = g(l+1, :);
         G = G + spdiags(vec(:), -l, MN, MN);
+    end
+end
+
+function chanEst = twoSidedTapsAboveNoise(pil, Hdd, pilotBin, M, N, padLen, K2)
+%TWOSIDEDTAPSABOVENOISE Taps from K2(1) samples before to K2(2) after the strongest path, read around each pilot
+%   impulse in the received pilot frame and averaged over the columns (as estimateTwoSidedTaps of pratic_demod.m).
+%   Only the taps above four standard deviations of their own estimation noise are kept, so that at low SNR the
+%   model reduces to the paths that can actually be seen.
+    [~, ix] = max(abs(Hdd(:))); [lp, vp] = ind2sub(size(Hdd), ix);
+    Meff = M + padLen; dl = -K2(1):K2(2);
+    acc = zeros(1, numel(dl)); mainPow = 0;
+    for c = 2:N-1
+        i0 = (c-1)*Meff + lp;
+        acc = acc + pil(i0 + dl).' * conj(pil(i0));
+        mainPow = mainPow + abs(pil(i0))^2;
+    end
+    r = acc / mainPow;                                           % taps relative to the strongest one
+    quiet = (lp + 200 : lp + 450).' + (1:N-2)*Meff;              % samples of the pilot frame far from every impulse
+    sigma = sqrt(mean(abs(pil(quiet(:))).^2) / mainPow);
+    keep = abs(r) >= 4*sigma; keep(dl == 0) = true;
+    chanEst.pathGains = r(keep) * Hdd(lp, vp);
+    chanEst.pathDelays = (lp - 1) + dl(keep);
+    chanEst.pathDopplers = (vp - pilotBin) * ones(1, nnz(keep));
+end
+
+function G = getGtwoSided(M, N, chanParams, padLen)
+%GETGTWOSIDED Time-domain channel matrix for delays of either sign (ZP frame).
+    MN = (M + padLen) * N;
+    G = sparse(MN, MN);
+    for p = 1:numel(chanParams.pathDelays)
+        l = chanParams.pathDelays(p); gp = chanParams.pathGains(p); vp = chanParams.pathDopplers(p);
+        if l >= 0, rows = (1+l):MN; cols = 1:(MN-l); else, rows = 1:(MN+l); cols = (1-l):MN; end
+        G = G + sparse(rows, cols, gp * exp(1i*2*pi/MN * vp * (cols-1)), MN, MN);
     end
 end

@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % BASELINE PERFORMANCE ASSESSMENT - VALUES FOR THE THESIS SECTION
 % =========================================================================
 % Computes, in ONE run and with ONE consistent set of conditions, every number
@@ -42,7 +42,7 @@ M = 512; N = 32; B = 153.6e6; df = B/M; fc = 3.5e9; padLen = 40; padType = 'ZP';
 fsamp = M*df; Meff = M + padLen; numSamps = Meff*N;
 pilotBin = floor(N/2)+1;
 Pdd_pilot = zeros(M,N);
-Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot x16 (see otfs_pilot_gain)
 
 [blocks_3d, output_matrix_16bit, num_blocks, tx_stream_final, tx_stream_pdd] = generate_otfs_reference_signal(M, N, padLen);
 
@@ -87,20 +87,22 @@ for f = 1:num_frames
     block_of_frame(f) = b;
     Xgrid = blocks_3d(:, :, b);
 
-    % Channel estimation from the noisy pilot
+    % Data frame through the channel (its power sets the noise level of both frames)
+    txData = helperOTFSmod(Xgrid, padLen, padType);
+    cleanD = dopplerChannel(txData, fsamp, chanParams);
+
+    % Channel estimation from the noisy pilot (same noise power as the data frame, see otfs_add_noise)
     cleanP = dopplerChannel(txPilot, fsamp, chanParams);
-    chPilot = awgn(cleanP, snr_dB, 'measured');
+    chPilot = otfs_add_noise(cleanP, snr_dB, cleanD);
     Ydd = helperOTFSdemod(chPilot(1:numSamps), M, padLen, 0, padType);
     Hdd = Ydd * conj(Pdd_pilot(1, pilotBin)) / (abs(Pdd_pilot(1, pilotBin))^2 + n0);
-    [lp, vp] = find(abs(Hdd) >= 0.05 * max(abs(Hdd(:))));
+    [lp, vp] = otfs_detect_taps(Hdd);
     est.pathGains = Hdd(sub2ind(size(Hdd), lp, vp));
     est.pathDelays = lp - 1;
     est.pathDopplers = vp - pilotBin;
 
     % Data frame, LMMSE equalization
-    txData = helperOTFSmod(Xgrid, padLen, padType);
-    cleanD = dopplerChannel(txData, fsamp, chanParams);
-    chData = awgn(cleanD, snr_dB, 'measured');
+    chData = otfs_add_noise(cleanD, snr_dB, cleanD);
     G = sparse(getG(M, N, est, padLen, padType));
     [y, ~] = pcg((G'*G) + n0*speye(numSamps), G' * chData(1:numSamps), pcg_tol, pcg_maxit);
     Xhat = helperOTFSdemod(y, M, padLen, 0, padType);
@@ -166,7 +168,7 @@ axis([-1.5 1.5 -1.5 1.5]); axis square;
 hold on; xline(0, '--', 'Color', [0.6 0.6 0.6], 'LineWidth', 0.5); yline(0, '--', 'Color', [0.6 0.6 0.6], 'LineWidth', 0.5); hold off;
 xlabel('In-Phase (I)', 'FontName', 'Arial','FontSize',16); ylabel('Quadrature (Q)', 'FontName', 'Arial','FontSize',16);
 legend({'Received symbols', 'Ideal transmitted points'},'FontSize',14);
-% exportgraphics(fig_export, otfs_figpath('reference_model', 'const_otfs.pdf'), 'ContentType', 'vector');
+exportgraphics(fig_export, otfs_figpath('reference_model', 'const_otfs.pdf'), 'ContentType', 'vector');
 
 %% 3.2 Tx and Rx spectra (pilot frame followed by data frame), oversampled x2 for plotting
 L2 = 2; fs2 = fsamp * L2;
@@ -184,7 +186,7 @@ plot(f2/1e6, rx_dB, 'Color', [0.8500 0.3250 0.0980], 'LineWidth', 1, 'DisplayNam
 grid on; set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xline([-fsamp/2e6, fsamp/2e6], '--', 'Color', [0.3 0.3 0.3], 'LineWidth', 0.75, 'HandleVisibility', 'off');
 xlim([-fs2/2e6, fs2/2e6]); ylim([-120 5]);
-xlabel('Frequency (MHz)'); ylabel('Normalized PSD (dB)'); legend('Location', 'south');
+xlabel('Frequency [MHz]'); ylabel('Normalized PSD [dB]'); legend('Location', 'south');
 exportgraphics(gcf, otfs_figpath('reference_model', 'PSD_tx_rx_comparison.pdf'), 'ContentType', 'vector');
 
 %% 4a. The old "Type-A" in-band / out-of-band ratio (for comparison only)

@@ -1,4 +1,4 @@
-function explore_sco_correction(ppm, tau0, fileName, outDir)
+﻿function explore_sco_correction(ppm, tau0, fileName, outDir)
 %EXPLORE_SCO_CORRECTION  Practical fix for the sampling-clock drift: ONE linear delay model for the whole capture.
 %   explore_sco_correction()                     estimates ppm and tau0 by itself, then corrects
 %   explore_sco_correction(ppm, tau0)            uses given values (skips the estimation)
@@ -28,7 +28,7 @@ while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_her
 addpath(otfs_here); setup_otfs('qam4'); clear otfs_here
 if nargin < 1, ppm = []; end
 if nargin < 2, tau0 = []; end
-if nargin < 3 || isempty(fileName), fileName = 'iq_start.mat'; end
+if nargin < 3 || isempty(fileName), fileName = 'iq_pilot.mat'; end
 if nargin < 4 || isempty(outDir), outDir = fileparts(otfs_figpath('uxa_diagnostics', 'x')); end
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 
@@ -36,7 +36,7 @@ if ~exist(outDir, 'dir'), mkdir(outDir); end
 M = 512; N = 32; padLen = 40; padType = 'ZP'; Fs = 153.6e6;
 [blocks_3d, output_matrix_16bit, num_blocks, ~, ~, ~, txOut_matrix] = generate_otfs_reference_signal(M, N, padLen);
 pilotBin = floor(N/2) + 1;
-Pdd = zeros(M,N); Pdd(1, pilotBin) = exp(1i*pi/4);
+Pdd = zeros(M,N); Pdd(1, pilotBin) = otfs_capture_pilot_gain(fileName) * exp(1i*pi/4);   % pilot amplitude of the capture (16 for the design, 1 for the earlier build)
 frame_len = size(txOut_matrix, 1);
 Meff = padLen + M;
 evmMeas = comm.EVM('Normalization', 'Average constellation power');
@@ -59,7 +59,7 @@ rxRaw_dc = double(rxRaw) - mean(double(rxRaw));
 t_full = (0:length(rxRaw_dc)-1)' / Fs;
 rxWindow_raw0 = rxRaw_dc(init_data:init_data+frame_len-1);
 t_janela = (0:length(rxWindow_raw0)-1)'/Fs;
-cfo_test = -35000:20:35000;
+cfo_test = -3500:1:-1000;
 metrica = zeros(size(cfo_test));
 for k = 1:length(cfo_test)
     rx_corr = rxWindow_raw0 .* exp(-1i*2*pi*cfo_test(k)*t_janela);
@@ -154,7 +154,7 @@ set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesLabelFontSizeMultiplier', 1, '
 fig1 = figure('Color','w','Units','centimeters','Position',[2 2 18 10]);
 plot(validBlocks, evm0, '-o', 'LineWidth', 1.5, 'MarkerSize', 5, 'Color', [0.75 0.2 0.1]); hold on;
 plot(validBlocks, evmC, '-s', 'LineWidth', 1.5, 'MarkerSize', 5, 'Color', [0 0.2 0.5]);
-xlabel('Transmitted Block Index'); ylabel('EVM (%)'); grid on;
+xlabel('Transmitted Block Index'); ylabel('EVM [%]'); grid on;
 legend('No correction', 'Linear delay model', 'Location', 'northoutside', 'Orientation', 'horizontal');
 exportgraphics(fig1, fullfile(outDir, 'diag_sco_correction_evm.pdf'), 'ContentType', 'vector');
 fprintf('\nFigure written to: %s\n', outDir);

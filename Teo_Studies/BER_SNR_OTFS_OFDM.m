@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % SIMULADOR OTFS vs OFDM - ALTA PERFORMANCE (PCG & SPARSE)
 % =========================================================================
 clear; clc; close all;
@@ -12,14 +12,14 @@ N = 32;                 % Subsymbols/frame
 B = 153.6e6;            % Bandwidth (153.6 MHz)
 df = B/M;               % Frequency bin spacing
 fc = 3.5e9;             % Carrier frequency
-padLen = 16;            % ZP length
+padLen = 40;            % ZP length
 padType = 'ZP';
-SNR_vec = [18];
+SNR_vec = 2:2:20;
 
 % Pilot matrix definition
 pilotBin = floor(N/2)+1;
 Pdd_pilot = zeros(M,N);
-Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % OTFS pilot x16 (see otfs_pilot_gain)
 
 %% Calculate Doppler index from velocity
 % Orbital parameters, matching the other Teo_Studies scripts (LEO at 700 km)
@@ -75,7 +75,7 @@ berOTFS_vec = zeros(length(SNR_vec), 1);
 
 %% Main cycle
 max_frames = 5000;    % Time safe limit
-target_errors = 2000; % Statistical stop
+target_errors = 100; % Statistical stop
 fprintf('Starting simulation (M=%d, N=%d) for %d values of SNR...\n\n', M, N, length(SNR_vec));
 
 for idx = 1:length(SNR_vec)
@@ -98,18 +98,21 @@ for idx = 1:length(SNR_vec)
         Xdata = randi([0,1],2*M,N);
         Xgrid(1:M,:) = pskmod(Xdata, 4, pi/4, InputType="bit");
 
-        % OTFS Channel Estimation
+        % OTFS data frame through the channel (its power sets the noise level of the OTFS pilot frame too)
+        txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
+        dopplerOut_otfs_d = dopplerChannel(txOut_otfs_d, fsamp, chanParams);
+
+        % OTFS Channel Estimation (same noise power as the data frame, see otfs_add_noise)
         txOut_pilot = helperOTFSmod(Pdd_pilot, padLen, padType);
         dopplerOut_pilot = dopplerChannel(txOut_pilot, fsamp, chanParams);
-        chOut_pilot = awgn(dopplerOut_pilot, SNRdB, 'measured');
+        chOut_pilot = otfs_add_noise(dopplerOut_pilot, SNRdB, dopplerOut_otfs_d);
 
         rxIn_pilot = chOut_pilot(1:numSamps);
         Ydd_pilot = helperOTFSdemod(rxIn_pilot, M, padLen, 0, padType);
 
         Hdd = Ydd_pilot * conj(Pdd_pilot(1,pilotBin)) / (abs(Pdd_pilot(1,pilotBin))^2 + n0);
-        adaptive_threshold = max(0.1 * max(abs(Hdd(:))), 3 * sqrt(n0));
-        [lp,vp] = find(abs(Hdd) >= adaptive_threshold);
-        chanEst.pathGains = diag(Hdd(lp,vp));
+        [lp, vp] = otfs_detect_taps(Hdd);
+        chanEst.pathGains = Hdd(sub2ind(size(Hdd), lp, vp));
         chanEst.pathDelays = lp - 1;
         chanEst.pathDopplers = vp - pilotBin;
 
@@ -118,7 +121,7 @@ for idx = 1:length(SNR_vec)
         dopplerOut_ofdm_p = dopplerChannel(txOut_ofdm_p, fsamp, chanParams);
         chOut_ofdm_p = awgn(dopplerOut_ofdm_p, SNRdB, 'measured');
         Yofdm_p = ofdmdemod(chOut_ofdm_p(1:(M+padLen)*N), M, padLen);
-        Hofdm = Yofdm_p * conj(Pdd_pilot(1,pilotBin)) / (abs(Pdd_pilot(1,pilotBin))^2 + n0);
+        Hofdm = Yofdm_p * exp(-1i*pi/4) / (1 + n0);   % OFDM pilot: full grid of unit symbols (its frame has the power of a data frame)
 
         txOut_ofdm_d = ofdmmod(Xgrid, M, padLen);
         dopplerOut_ofdm_d = dopplerChannel(txOut_ofdm_d, fsamp, chanParams);
@@ -133,9 +136,7 @@ for idx = 1:length(SNR_vec)
         total_errors_ofdm = total_errors_ofdm + numErrOFDM;
 
         % OTFS Demod
-        txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
-        dopplerOut_otfs_d = dopplerChannel(txOut_otfs_d, fsamp, chanParams);
-        chOut_otfs_d = awgn(dopplerOut_otfs_d, SNRdB, 'measured');
+        chOut_otfs_d = otfs_add_noise(dopplerOut_otfs_d, SNRdB, dopplerOut_otfs_d);
         rxWindow_otfs = chOut_otfs_d(1:numSamps);
 
         G = getG(M, N, chanEst, padLen, padType);
@@ -183,7 +184,7 @@ figure('Name', 'OFDM vs OTFS Comparison', 'Position', [100, 100, 700, 500]);
 semilogy(SNR_vec, berOFDM_vec, '-o', 'LineWidth', 2, 'MarkerSize', 8, 'DisplayName', 'OFDM');
 hold on; grid on;
 semilogy(SNR_vec, berOTFS_vec, '-s', 'LineWidth', 2, 'MarkerSize', 8, 'DisplayName', 'OTFS (LMMSE)');
-xlabel('SNR (dB)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
 ylabel('Bit Error Rate (BER)', 'FontWeight', 'normal');
 legend('Location', 'southwest');
 set(gca, 'YScale', 'log'); ylim([1e-5 1]); hold off;

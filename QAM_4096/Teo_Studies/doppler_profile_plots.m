@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % LEO DYNAMIC DOPPLER PROFILE - VISUALIZATION
 % =========================================================================
 % Plots the instantaneous Doppler shift of a LEO pass, both zoomed into a
@@ -28,8 +28,8 @@ set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesLabelFontSizeMultiplier', 1, '
 figure('Name', 'Doppler Drift Within One OTFS Frame', 'Color', 'w');
 plot(t_frame_vec*1e6, fd_frame, 'LineWidth', 1.5);
 grid on;
-xlabel('Time within frame (\mus)');
-ylabel('Doppler Shift (Hz)');
+xlabel('Time within frame [\mus]');
+ylabel('Doppler Shift [Hz]');
 fprintf('Doppler drift across one %.1f us frame: %.2f Hz (%.4f%% of the frame''s Doppler resolution)\n', ...
     T_frame*1e6, range(fd_frame), 100*range(fd_frame)/(1/T_frame));
 
@@ -46,6 +46,6 @@ fd_pass = leo_doppler_profile(fc, H, t_pass);
 figure('Name', 'Full-Pass LEO Doppler Profile', 'Color', 'w');
 plot(t_pass, fd_pass/1e3, 'LineWidth', 2);
 grid on;
-xlabel('Time from zenith crossing (s)');
-ylabel('Doppler Shift (kHz)');
+xlabel('Time from zenith crossing [s]');
+ylabel('Doppler Shift [kHz]');
 xline(0, '--', 'Zenith', 'Color', [0.5 0.5 0.5]);

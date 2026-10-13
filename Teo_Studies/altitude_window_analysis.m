@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % OTFS LEO ALTITUDE OPERATING WINDOW - FRACTIONAL DOPPLER TOLERANCE
 % =========================================================================
 % Extends doppler_frac_study.m's worst-case Doppler index calculation
@@ -76,25 +76,25 @@ fprintf('\nAt the reference H_ref = %.0f km: epsilon = %+.4f (%.2f%% of an %.0f%
 FS = 14;  % single font size for tick numbers, axis labels and legends (change here only)
 set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesLabelFontSizeMultiplier', 1, 'DefaultLegendFontSize', FS);
 figure('Name', 'LEO Altitude Operating Window', 'Color', [1 1 1]);
-plot(Hs/1e3, eps_H*100, 'LineWidth', 2, 'Color', [0 0.4470 0.7410]);
+plot(Hs/1e3, eps_H*100, 'LineWidth', 2, 'Color', [0 0.4470 0.7410], 'DisplayName', 'Fractional Doppler offset \epsilon(H)');
 hold on;
-yline(0, ':', 'Color', [0.4 0.4 0.4]);
+yline(0, ':', 'Color', [0.4 0.4 0.4], 'HandleVisibility', 'off');
 xline(H0/1e3, '--', sprintf('H_0 = %.0f km (k_d=%d)', H0/1e3, target_bin), ...
-    'Color', [0.3 0.3 0.3], 'LabelVerticalAlignment', 'bottom');
+    'Color', [0.3 0.3 0.3], 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
 colors = [0.4660 0.6740 0.1880; 0.8500 0.3250 0.0980];
 labels = {'2%% (16 dB)', '8%% (18 dB)'};
 for i = 1:numel(tolerances)
     tol = tolerances(i);
-    yline(tol*100, ':', 'Color', colors(i,:), 'LineWidth', 1.2);
+    yline(tol*100, ':', 'Color', colors(i,:), 'LineWidth', 1.2, 'DisplayName', labels{i});
     yline(-tol*100, ':', 'Color', colors(i,:), 'LineWidth', 1.2, 'HandleVisibility', 'off');
 end
 plot(H_ref/1e3, (kd_ref-target_bin)*100, 'o', 'MarkerFaceColor', [0.6350 0.0780 0.1840], ...
     'MarkerEdgeColor', 'none', 'MarkerSize', 7, 'DisplayName', sprintf('H_{ref} = %.0f km', H_ref/1e3));
 hold off;
 grid on;
-xlabel('Satellite altitude H (km)');
-ylabel('Fractional Doppler offset \epsilon (%)');
-legend('Location', 'best');
+xlabel('Satellite altitude H [km]');
+ylabel('Fractional Doppler offset \epsilon [%]');
+legend('Location', 'best', 'FontSize',10);
 xlim([Hs(1) Hs(end)]/1e3);
 
 exportgraphics(gcf, otfs_figpath('reference_model', 'altitude_window_analysis.pdf'), 'ContentType', 'vector');

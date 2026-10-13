@@ -1,24 +1,29 @@
 % =========================================================================
 % OTFS THEORY vs HARDWARE - POST-CHANNEL BER, EVM AND CONSTELLATION
 % =========================================================================
-% Does NOT clear the workspace: run this right after Sim_Studies/main_OTFS_pipeline.m
-% (same MATLAB session). Takes the DAC-captured hardware waveform
-% (txOut_complex_DAC / hw_stream, fixed-point, already validated against
-% theory bit-exactly with no channel) and, separately, the purely
-% theoretical waveform (txOut_matrix, floating-point) and pushes BOTH
-% through the identical simulated LEO wireless channel (delay + Doppler +
-% AWGN) and LMMSE equalizer, so you can see what a real wireless link would
-% do to each - and how much the two differ from each other, isolating the
-% hardware fixed-point quantization effect from the channel effect.
+% The pilot frame carries the x16 amplification of the design (see
+% common/otfs_pilot_gain.m) and the noise has the same level in the pilot
+% and data frames (common/otfs_add_noise.m).
+%
+% Does NOT clear the workspace: run this right after
+% Sim_Studies/main_OTFS_pipeline.m (same MATLAB session). Takes
+% the DAC-captured hardware waveform (txOut_complex_DAC / hw_stream,
+% fixed-point, already validated against theory bit-exactly with no
+% channel) and, separately, the purely theoretical waveform (txOut_matrix,
+% floating-point) and pushes BOTH through the identical simulated LEO
+% wireless channel (delay + Doppler + AWGN) and LMMSE equalizer, so you can
+% see what a real wireless link would do to each - and how much the two
+% differ from each other, isolating the hardware fixed-point quantization
+% effect from the channel effect.
 %
 % Mirrors what Teo_Studies/spectrum_plots.m does for the transmitted
 % spectrum (theoretical vs simulated), but for the post-channel,
 % equalized, demodulated constellation and its BER/EVM instead.
-
 %% Repository bootstrap: locate the repository root from this file and select the code base (runs from any folder)
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4'); clear otfs_here
+
 required_vars = {'txOut_complex_DAC', 'blocks_3d', 'txOut_matrix', 'txOut_s_Pdd', 'Pdd', ...
     'num_blocks', 'num_data_frames', 'hw_stream', 'frame_len', 'output_matrix_16bit', 'M', 'N', 'padLen'};
 existing_vars = who;
@@ -37,7 +42,7 @@ v_ms_target = v_kmh_target/3.6;
 
 % Worst-case physical Doppler (Hz): NOT v_ms_target*fc/c_light (that assumes
 % the full orbital velocity is radial, which a satellite passing overhead
-% never achieves - see Teo_Studies/leo_doppler_profile.m). Use the
+% never achieves - see common/leo_doppler_profile.m). Use the
 % radial-velocity component at the edge of the visible arc (min. elevation
 % alpha_deg) instead - the true worst case for an observer directly below
 % the orbital plane.
@@ -64,6 +69,7 @@ chanParams.pathDopplerFreqs = chanParams.pathDopplers * 1/(N*T_sym);
 Es = mean(abs(pskmod(0:3,4,pi/4).^2));
 
 pilotBin = floor(N/2) + 1;   % Pdd (from main_calc) already has the pilot at this bin
+pilotGain = otfs_pilot_gain();   % x16 amplification of the pilot frame (4-bit shift in the DAC Output Controller)
 custom_demapper = @(Grid) fliplr(reshape((imag(Grid) < 0) * 2 + (real(Grid) < 0), 8, M*N/8).');
 evmMeas = comm.EVM('Normalization', 'Average constellation power');
 
@@ -106,16 +112,18 @@ for idx = 1:length(SNR_vec)
         tx_bits_reais = output_matrix_16bit(idx_row_lfsr : idx_row_lfsr + (M*N/8) - 1, :);
 
         % --- Theory path: floating-point tx waveform through the channel ---
-        chOut_pilot_teo = awgn(dopplerChannel(txOut_s_Pdd, fsamp, chanParams), SNRdB, 'measured');
+        % The pilot carries the x16 amplification (pilotGain), on top of txOut_s_Pdd/Pdd from the pipeline workspace.
+        % The noise has a common level in both frames, set by the power of the data frame (see common/otfs_add_noise.m).
+        cleanData_teo = dopplerChannel(txOut_matrix(:,k), fsamp, chanParams);
+        chOut_pilot_teo = otfs_add_noise(dopplerChannel(txOut_s_Pdd*pilotGain, fsamp, chanParams), SNRdB, cleanData_teo);
         Ydd_pilot_teo = demodNoM(chOut_pilot_teo(1:numSamps));
-        Hdd_teo = Ydd_pilot_teo * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0);
-        limiar_teo = 0.05 * max(abs(Hdd_teo(:)));
-        [lp, vp] = find(abs(Hdd_teo) >= limiar_teo);
+        Hdd_teo = Ydd_pilot_teo * conj(pilotGain*Pdd(1,pilotBin)) / (abs(pilotGain*Pdd(1,pilotBin))^2 + n0);
+        [lp, vp] = otfs_detect_taps(Hdd_teo);
         chanEst_teo.pathGains = Hdd_teo(sub2ind(size(Hdd_teo), lp, vp));
         chanEst_teo.pathDelays = lp - 1;
         chanEst_teo.pathDopplers = vp - pilotBin;
 
-        chOut_data_teo = awgn(dopplerChannel(txOut_matrix(:,k), fsamp, chanParams), SNRdB, 'measured');
+        chOut_data_teo = otfs_add_noise(cleanData_teo, SNRdB, cleanData_teo);
         rxWindow_teo = chOut_data_teo(1:numSamps);
         G_teo = sparse(getG(M, N, chanEst_teo, padLen, 'ZP'));
         [y_teo, ~] = pcg((G_teo'*G_teo) + n0*speye(Meff*N), G_teo'*rxWindow_teo, 1e-3, 100);
@@ -130,16 +138,16 @@ for idx = 1:length(SNR_vec)
         hw_pilot = hw_stream((2*k-2)*frame_len+1 : (2*k-1)*frame_len) / hw_gain;
         hw_data  = hw_stream((2*k-1)*frame_len+1 : 2*k*frame_len) / hw_gain;
 
-        chOut_pilot_hw = awgn(dopplerChannel(hw_pilot, fsamp, chanParams), SNRdB, 'measured');
+        cleanData_hw = dopplerChannel(hw_data, fsamp, chanParams);
+        chOut_pilot_hw = otfs_add_noise(dopplerChannel(hw_pilot, fsamp, chanParams), SNRdB, cleanData_hw);
         Ydd_pilot_hw = demodNoM(chOut_pilot_hw(1:numSamps));
-        Hdd_hw = Ydd_pilot_hw * conj(Pdd(1,pilotBin)) / (abs(Pdd(1,pilotBin))^2 + n0);
-        limiar_hw = 0.05 * max(abs(Hdd_hw(:)));
-        [lp2, vp2] = find(abs(Hdd_hw) >= limiar_hw);
+        Hdd_hw = Ydd_pilot_hw * conj(pilotGain*Pdd(1,pilotBin)) / (abs(pilotGain*Pdd(1,pilotBin))^2 + n0);
+        [lp2, vp2] = otfs_detect_taps(Hdd_hw);
         chanEst_hw.pathGains = Hdd_hw(sub2ind(size(Hdd_hw), lp2, vp2));
         chanEst_hw.pathDelays = lp2 - 1;
         chanEst_hw.pathDopplers = vp2 - pilotBin;
 
-        chOut_data_hw = awgn(dopplerChannel(hw_data, fsamp, chanParams), SNRdB, 'measured');
+        chOut_data_hw = otfs_add_noise(cleanData_hw, SNRdB, cleanData_hw);
         rxWindow_hw = chOut_data_hw(1:numSamps);
         G_hw = sparse(getG(M, N, chanEst_hw, padLen, 'ZP'));
         [y_hw, ~] = pcg((G_hw'*G_hw) + n0*speye(Meff*N), G_hw'*rxWindow_hw, 1e-3, 100);
@@ -180,7 +188,7 @@ hold on;
 semilogy(SNR_vec, berHw_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980], 'DisplayName', 'Hardware (Fixed-Point)');
 grid on;
 set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
-xlabel('SNR (dB)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
 ylabel('Bit Error Rate (BER)', 'FontWeight', 'normal');
 legend('Location', 'southwest');
 ylim([1e-6 1]);
@@ -193,8 +201,8 @@ plot(SNR_vec, evmTeo_vec, '-o', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0, 0.
 hold on;
 plot(SNR_vec, evmHw_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980], 'DisplayName', 'Hardware (Fixed-Point)');
 grid on;
-xlabel('SNR (dB)', 'FontWeight', 'normal');
-ylabel('EVM (%)', 'FontWeight', 'normal');
+xlabel('SNR [dB]', 'FontWeight', 'normal');
+ylabel('EVM [%]', 'FontWeight', 'normal');
 legend('Location', 'northeast');
 hold off;
 exportgraphics(gcf, otfs_figpath('simulink', 'EVM_theory_vs_hardware.pdf'), 'ContentType', 'vector');
@@ -240,8 +248,8 @@ axis([-1.5 1.5 -1.5 1.5]); axis square;
 legend('Location', 'best', 'FontName', 'Arial');
 xlabel('In-Phase (I)', 'FontName', 'Arial');
 ylabel('Quadrature (Q)', 'FontName', 'Arial');
-% exportgraphics(fig_export, otfs_figpath('simulink', 'const_sim_overlay.pdf'), 'ContentType', 'vector');
-disp('Comparative post-channel constellation saved as "constellation_theory_vs_hardware_overlay.pdf"');
+exportgraphics(fig_export, otfs_figpath('simulink', 'const_sim_overlay.pdf'), 'ContentType', 'vector');
+disp('Comparative post-channel constellation saved as "const_sim_overlay.pdf"');
 
 
 %% Helper Functions

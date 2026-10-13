@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % OTFS UNDER DYNAMIC (ASTRODYNAMIC) DOPPLER - SNR SWEEP
 % =========================================================================
 % Same pilot-based LMMSE pipeline as snr_sweep_study.m, but the channel's
@@ -30,7 +30,7 @@ padType = 'ZP';
 % Pilot matrix definition
 pilotBin = floor(N/2)+1;
 Pdd_pilot = zeros(M,N);
-Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot x16 (see otfs_pilot_gain)
 
 %% Reference signal (see generate_otfs_reference_signal.m)
 [blocks_3d, output_matrix_16bit, num_blocks] = generate_otfs_reference_signal(M, N, padLen);
@@ -47,7 +47,7 @@ H_sat = 700e3;   % Satellite altitude (m), matching the other Teo_Studies script
 %                 elevation angle. Doppler *shift* magnitude is maximum here
 %                 (rate is much smaller) - stresses the channel estimator's
 %                 Doppler-bin search range/pilot placement instead.
-doppler_scenario = 'max_shift';   % 'max_rate' or 'max_shift'
+doppler_scenario = 'max_rate';   % 'max_rate' or 'max_shift'
 
 alpha_deg = 5; % Minimum elevation angle (deg) defining the visible arc, matching doppler_profile_plots.m
 RE = 6371e3;
@@ -118,15 +118,15 @@ plot((t_diag - t_offset)*1e3, fd_instantaneo/1e3, 'LineWidth', 2, 'Color', [0 0.
 hold on;
 yline(fd_peak/1e3, '--', 'LineWidth', 1.5, 'Color', [0.8500 0.3250 0.0980]);
 hold off;
-xlabel('Time within frame (ms)');
-ylabel('Instantaneous Doppler shift (kHz)');
+xlabel('Time within frame [ms]');
+ylabel('Instantaneous Doppler shift [kHz]');
 legend({'Dynamic (actual drift)', 'Static (constant f_d)'}, 'Location', 'best');
 grid on;
 
 %% SNR sweep initialization
 num_max_tramas_teste = 1000;
 %SNR_vec = 0:2:20;
-SNR_vec = 14;
+SNR_vec = 18;
 
 berOTFS_vec = zeros(length(SNR_vec), 1);
 evmOTFS_vec = zeros(length(SNR_vec), 1);
@@ -147,17 +147,21 @@ for idx = 1:length(SNR_vec)
         idx_trama_matriz = mod(num_tramas - 1, num_blocks) + 1;
         Xgrid = blocks_3d(:, :, idx_trama_matriz);
 
-        % --- Phase A: channel estimation (theoretical pilot) ---
+        % Data frame through the channel (its power sets the noise level of both frames)
+        txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
+        multipathOut_otfs_d = dopplerChannel(txOut_otfs_d, fsamp, chanParams);
+        dopplerOut_otfs_d = apply_doppler_for_mode(multipathOut_otfs_d, fsamp, fc, H_sat, t_offset, doppler_mode);
+
+        % --- Phase A: channel estimation (theoretical pilot, same noise power as the data frame) ---
         % Static multipath (delay/gain) first, then the dynamic Doppler drift
         txOut_pilot = helperOTFSmod(Pdd_pilot, padLen, padType);
         multipathOut_pilot = dopplerChannel(txOut_pilot, fsamp, chanParams);
         dopplerOut_pilot = apply_doppler_for_mode(multipathOut_pilot, fsamp, fc, H_sat, t_offset, doppler_mode);
-        chOut_pilot = awgn(dopplerOut_pilot, SNRdB, 'measured');
+        chOut_pilot = otfs_add_noise(dopplerOut_pilot, SNRdB, dopplerOut_otfs_d);
         Ydd_pilot = helperOTFSdemod(chOut_pilot(1:numSamps), M, padLen, 0, padType);
 
         Hdd = Ydd_pilot * conj(Pdd_pilot(1,pilotBin)) / (abs(Pdd_pilot(1,pilotBin))^2 + n0);
-        limiar = 0.05 * max(abs(Hdd(:)));
-        [lp,vp] = find(abs(Hdd) >= limiar);
+        [lp, vp] = otfs_detect_taps(Hdd);
 
         % Linear indexing via sub2ind, robust even if lp/vp lengths differ (diag() would not be)
         indices_lineares = sub2ind(size(Hdd), lp, vp);
@@ -166,10 +170,7 @@ for idx = 1:length(SNR_vec)
         chanEst.pathDopplers = vp - pilotBin;
 
         % --- Phase B: data transmission ---
-        txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
-        multipathOut_otfs_d = dopplerChannel(txOut_otfs_d, fsamp, chanParams);
-        dopplerOut_otfs_d = apply_doppler_for_mode(multipathOut_otfs_d, fsamp, fc, H_sat, t_offset, doppler_mode);
-        chOut_otfs_d = awgn(dopplerOut_otfs_d, SNRdB, 'measured');
+        chOut_otfs_d = otfs_add_noise(dopplerOut_otfs_d, SNRdB, dopplerOut_otfs_d);
         rxWindow = chOut_otfs_d(1:numSamps);
 
         % LMMSE equalization - unchanged, still assumes a static per-frame DD response

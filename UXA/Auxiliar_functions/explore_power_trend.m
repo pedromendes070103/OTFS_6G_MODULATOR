@@ -3,7 +3,7 @@ function explore_power_trend()
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4'); clear otfs_here
-d = load(otfs_datapath('iq_start.mat'));
+d = load(otfs_datapath('iq_pilot.mat'));
 Y = d.Y;
 M = 512; N = 32; padLen = 40; padType = 'ZP';
 [~, ~, num_blocks, ~, ~, ~, txOut_matrix] = generate_otfs_reference_signal(M, N, padLen);

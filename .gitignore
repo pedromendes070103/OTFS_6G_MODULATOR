@@ -14,3 +14,15 @@ figures/**/*
 # OS files
 .DS_Store
 Thumbs.db
+# Local run logs and tool scratch folders
+mc_log_*.txt
+dfx_runtime.txt
+.Xil/
+**/.Xil/
+Models/slprj/
+# Not part of the public repository
+docs/
+Automation/
+Extra/
+# Material of the earlier build (pilot of unit amplitude): kept locally only
+**/legacy_unit_pilot/

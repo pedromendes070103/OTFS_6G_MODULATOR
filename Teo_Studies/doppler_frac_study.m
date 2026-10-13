@@ -22,7 +22,7 @@ padType = 'ZP';
 % Pilot matrix definition
 pilotBin = floor(N/2)+1;
 Pdd_pilot = zeros(M,N);
-Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot x16 (see otfs_pilot_gain)
 
 %% LFSR-based reference sequence generation (see generate_otfs_reference_signal.m)
 [blocks_3d, output_matrix_16bit, num_blocks] = generate_otfs_reference_signal(M, N, padLen);
@@ -84,7 +84,7 @@ for i = 1:length(delays_ns)
             i, delays_ns(i), l_d(i), chanParams.pathDelays(i));
 end
 
-%%
+%% Gains
 chanParams.pathGains    = [1,  0.264, 0.16, 0.097];
 
 fsamp = M*df;
@@ -137,14 +137,17 @@ for s_idx = 1:length(SNR_vec)
             idx_trama_matriz = mod(num_tramas - 1, num_blocks) + 1;
             Xgrid = blocks_3d(:, :, idx_trama_matriz);
 
-            % --- Phase A: channel estimation (theoretical pilot) ---
+            % Data frame through the channel (its power sets the noise level of both frames)
+            txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
+            cleanData = dopplerChannel(txOut_otfs_d, fsamp, chanParams);
+
+            % --- Phase A: channel estimation (theoretical pilot, same noise power as the data frame) ---
             txOut_pilot = helperOTFSmod(Pdd_pilot, padLen, padType);
-            chOut_pilot = awgn(dopplerChannel(txOut_pilot, fsamp, chanParams), SNRdB, 'measured');
+            chOut_pilot = otfs_add_noise(dopplerChannel(txOut_pilot, fsamp, chanParams), SNRdB, cleanData);
             Ydd_pilot = helperOTFSdemod(chOut_pilot(1:numSamps), M, padLen, 0, padType);
 
             Hdd = Ydd_pilot * conj(Pdd_pilot(1,pilotBin)) / (abs(Pdd_pilot(1,pilotBin))^2 + n0);
-            limiar = 0.05 * max(abs(Hdd(:)));
-            [lp, vp] = find(abs(Hdd) >= limiar);
+            [lp, vp] = otfs_detect_taps(Hdd);
 
             % Linear indexing via sub2ind, robust even if lp/vp lengths differ (diag() would not be)
             indices_lineares = sub2ind(size(Hdd), lp, vp);
@@ -153,8 +156,7 @@ for s_idx = 1:length(SNR_vec)
             chanEst.pathDopplers = vp - pilotBin;
 
             % --- Phase B: data transmission ---
-            txOut_otfs_d = helperOTFSmod(Xgrid, padLen, padType);
-            chOut_otfs_d = awgn(dopplerChannel(txOut_otfs_d, fsamp, chanParams), SNRdB,'measured');
+            chOut_otfs_d = otfs_add_noise(cleanData, SNRdB, cleanData);
             rxWindow = chOut_otfs_d(1:numSamps);
 
             % LMMSE equalization

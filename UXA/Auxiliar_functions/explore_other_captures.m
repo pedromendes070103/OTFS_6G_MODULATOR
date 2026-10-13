@@ -3,11 +3,11 @@ function explore_other_captures()
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4'); clear otfs_here
-files = {'iq_start.mat'};
+files = {'iq_pilot.mat', 'iq_pilot_start.mat', 'iq_pilot_2ghz.mat'};   % captures of the design (pilot x16)
 M = 512; N = 32; padLen = 40; padType = 'ZP';
 [blocks_3d, output_matrix_16bit, num_blocks, ~, ~, ~, txOut_matrix] = generate_otfs_reference_signal(M, N, padLen);
 pilotBin = floor(N/2) + 1;
-Pdd = zeros(M,N); Pdd(1, pilotBin) = exp(1i*pi/4);
+Pdd = zeros(M,N); Pdd(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot amplitude of the capture (16 for the design, 1 for the earlier build)
 frame_len = size(txOut_matrix, 1);
 evmMeas = comm.EVM('Normalization', 'Average constellation power');
 Meff = padLen + M;
@@ -43,7 +43,7 @@ for fi = 1:numel(files)
     idx0 = hist_atraso(b0)+1;
     rxWindow_raw0 = rxRaw_dc(idx0:idx0+frame_len-1);
     t_janela = (0:length(rxWindow_raw0)-1)'/Fs;
-    cfo_test = -35000:20:35000;
+    cfo_test = -3500:1:-1000;
     metrica = zeros(size(cfo_test));
     for k = 1:length(cfo_test)
         rx_corr = rxWindow_raw0 .* exp(-1i*2*pi*cfo_test(k)*t_janela);

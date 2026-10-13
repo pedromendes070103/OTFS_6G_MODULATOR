@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % BASELINE PERFORMANCE ASSESSMENT - 4096-QAM (VALUES FOR THE THESIS SECTION)
 % =========================================================================
 % 4096-QAM version of Teo_Studies/baseline_performance.m. One run, one
@@ -39,7 +39,7 @@ M = 512; N = 32; B = 153.6e6; df = B/M; fc = 3.5e9; padLen = 40; padType = 'ZP';
 fsamp = M*df; Meff = M + padLen; numSamps = Meff*N;
 pilotBin = floor(N/2)+1;
 Pdd_pilot = zeros(M,N);
-Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot amplified by 16 (see common/otfs_pilot_gain.m)
 
 [blocks_3d, output_matrix_16bit, num_blocks, fator_escala, tx_stream_final, tx_stream_pdd] = generate_otfs_reference_signal(M, N, padLen);
 Es = mean(abs(blocks_3d(:)).^2);
@@ -87,18 +87,19 @@ for f = 1:num_frames
     b = mod(f-1, num_blocks) + 1;
     Xgrid = blocks_3d(:, :, b);
 
+    % Common noise level in both frames, set by the power of the data frame (see common/otfs_add_noise.m)
+    txData = helperOTFSmod(Xgrid, padLen, padType);
+    cleanD = dopplerChannel(txData, fsamp, chanParams);
     cleanP = dopplerChannel(txPilot, fsamp, chanParams);
-    chPilot = awgn(cleanP, snr_dB, 'measured');
+    chPilot = otfs_add_noise(cleanP, snr_dB, cleanD);
     Ydd = helperOTFSdemod(chPilot(1:numSamps), M, padLen, 0, padType);
     Hdd = Ydd * conj(Pdd_pilot(1, pilotBin)) / (abs(Pdd_pilot(1, pilotBin))^2 + n0);
-    [lp, vp] = find(abs(Hdd) >= 0.05 * max(abs(Hdd(:))));
+    [lp, vp] = otfs_detect_taps(Hdd);
     est.pathGains = Hdd(sub2ind(size(Hdd), lp, vp));
     est.pathDelays = lp - 1;
     est.pathDopplers = vp - pilotBin;
 
-    txData = helperOTFSmod(Xgrid, padLen, padType);
-    cleanD = dopplerChannel(txData, fsamp, chanParams);
-    chData = awgn(cleanD, snr_dB, 'measured');
+    chData = otfs_add_noise(cleanD, snr_dB, cleanD);
     G = sparse(getG(M, N, est, padLen, padType));
     [y, ~] = pcg((G'*G) + reg*speye(numSamps), G' * chData(1:numSamps), pcg_tol, pcg_maxit);
     Xhat = helperOTFSdemod(y, M, padLen, 0, padType);
@@ -162,7 +163,7 @@ plot(f2/1e6, 10*log10(pxx_rx * gain / max(pxx_tx)), 'Color', [0.8500 0.3250 0.09
 grid on; set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xline([-fsamp/2e6, fsamp/2e6], '--', 'Color', [0.3 0.3 0.3], 'LineWidth', 0.75, 'HandleVisibility', 'off');
 xlim([-fs2/2e6, fs2/2e6]); ylim([-140 5]);
-xlabel('Frequency (MHz)'); ylabel('Normalized PSD (dB)'); legend('Location', 'south');
+xlabel('Frequency [MHz]'); ylabel('Normalized PSD [dB]'); legend('Location', 'south');
 exportgraphics(gcf, otfs_figpath('reference_model', 'PSD_tx_rx_comparison_4096.pdf'), 'ContentType', 'vector');
 
 %% Helper functions

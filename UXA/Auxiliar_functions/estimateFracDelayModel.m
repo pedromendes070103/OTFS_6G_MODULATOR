@@ -5,8 +5,9 @@ function [ppm, tau0, info] = estimateFracDelayModel(x, pilotStarts, frame_len, M
 %   when the sampling instants are aligned; a sinc-shaped spread otherwise),
 %   refined with a parabola. The values are then fitted with a line whose
 %   slope is PPM_PRIOR (predicted from CFO/fc) plus a small correction.
-    tauGrid = -0.5:0.05:0.45;            % periodic in 1 sample: 20 points, circular neighbours
+    tauGrid = -0.5:0.01:0.49;            % periodic in 1 sample: 100 points, circular neighbours
     nG = numel(tauGrid);
+    dtau = tauGrid(2) - tauGrid(1);        % grid step, used below to scale the parabolic refinement
     pos = pilotStarts(:);
     nb = numel(pos);
     tauB = zeros(nb, 1);
@@ -22,7 +23,7 @@ function [ppm, tau0, info] = estimateFracDelayModel(x, pilotStarts, frame_len, M
         den = metric(km) - 2*metric(k0) + metric(kp);
         t = tauGrid(k0);
         if den < 0
-            t = t + 0.05 * 0.5 * (metric(km) - metric(kp)) / den;
+            t = t + dtau * 0.5 * (metric(km) - metric(kp)) / den;
         end
         tauB(i) = t;
     end
@@ -50,26 +51,30 @@ function [ppm, tau0, info] = estimateFracDelayModel(x, pilotStarts, frame_len, M
     % puts the pilot peak back on it.
     tauModel = ppm*1e-6*pos + tau0;
     tauModel = tauModel - round(tauModel);
-    peakRow = zeros(nb, 1);
+    peakRow = zeros(nb, 1); peakMag = zeros(nb, 1);
     for i = 1:nb
         pil = fracDelayFrame(x, pos(i), frame_len, tauModel(i));
         Ydd = helperOTFSdemod(pil, M, padLen, 0, padType);
-        [~, ix] = max(abs(Ydd(:)));
+        [peakMag(i), ix] = max(abs(Ydd(:)));
         peakRow(i) = mod(ix - 1, M);
     end
     safe = abs(tauModel) < 0.35;
     if any(safe), refRow = mode(peakRow(safe)); else, refRow = 0; end
+    % A block that is one sample late pushes the pilot (first sample of each column) into the previous
+    % column's guard, where it is discarded: what is left can still peak on refRow, only much weaker. So
+    % the peak must also have the magnitude seen in the aligned blocks, not just the right row.
+    if any(safe), minMag = 0.5*median(peakMag(safe)); else, minMag = 0; end
     tauBlock = tauModel;
     fixedBlocks = [];
     for i = 1:nb
-        if safe(i) || peakRow(i) == refRow, continue; end
+        if safe(i) || (peakRow(i) == refRow && peakMag(i) >= minMag), continue; end
         cs = [-1 1]; [~, oo] = sort(abs(tauModel(i) + cs));   % try the candidate closest to zero first
         for c = cs(oo)
             tc = tauModel(i) + c;
             pil = fracDelayFrame(x, pos(i), frame_len, tc);
             Ydd = helperOTFSdemod(pil, M, padLen, 0, padType);
-            [~, ix] = max(abs(Ydd(:)));
-            if mod(ix - 1, M) == refRow
+            [mg, ix] = max(abs(Ydd(:)));
+            if mod(ix - 1, M) == refRow && mg >= minMag
                 tauBlock(i) = tc;
                 fixedBlocks(end+1) = i; %#ok<AGROW>
                 break;

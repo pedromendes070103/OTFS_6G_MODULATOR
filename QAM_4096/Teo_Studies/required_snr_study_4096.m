@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % REQUIRED SNR FOR A BER TARGET - 4096-QAM, LEO CHANNEL vs. FRACTIONAL DOPPLER
 % =========================================================================
 % 4096-QAM version of Teo_Studies/required_snr_study.m, in the same four steps:
@@ -56,7 +56,7 @@ snrTheoryFor = @(ber) (Qinvf(ber / ((4/log2(Mq))*(1 - 1/sqrt(Mq)))))^2 * (Mq-1) 
 M = 512; N = 32; B = 153.6e6; df = B/M; fc = 3.5e9; padLen = 40; padType = 'ZP';
 pilotBin = floor(N/2)+1;
 Pdd_pilot = zeros(M,N);
-Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
+Pdd_pilot(1, pilotBin) = otfs_pilot_gain() * exp(1i*pi/4);   % pilot amplified by 16 (see common/otfs_pilot_gain.m)
 
 [blocks_3d, output_matrix_16bit, num_blocks, fator_escala] = generate_otfs_reference_signal(M, N, padLen);
 Es = mean(abs(blocks_3d(:)).^2);                 % real average power of the (peak-scaled) constellation
@@ -183,7 +183,7 @@ for si = plotIdx
         'DisplayName', sprintf('%.0f%% frac. Doppler', frac_shifts_pct(si)));
 end
 yline(target_ber, ':', 'Color', [0.4 0.4 0.4], 'LineWidth', 1.5, 'HandleVisibility', 'off');
-grid on; xlabel('SNR (dB)'); ylabel('Bit Error Rate (BER)');
+grid on; xlabel('SNR [dB]'); ylabel('Bit Error Rate (BER)');
 ylim([target_ber/100 1]); legend('Location', 'southoutside','NumColumns',4,'FontSize',10);
 exportgraphics(gcf, otfs_figpath('reference_model', ['required_snr_ber_curves_4096_' channel_profile '.pdf']), 'ContentType', 'vector');
 %%
@@ -193,7 +193,7 @@ for si = plotIdx
     plot(curveSNR{si}, curveEVM{si}, '-s', 'Color', cols(si,:), 'LineWidth', 1.5, 'MarkerSize', 5, ...
         'DisplayName', sprintf('%.0f%% frac. Doppler', frac_shifts_pct(si)));
 end
-grid on; xlabel('SNR (dB)'); ylabel('EVM (%)'); legend('Location', 'southoutside','NumColumns',4);
+grid on; xlabel('SNR [dB]'); ylabel('EVM [%]'); legend('Location', 'southoutside','NumColumns',4);
 exportgraphics(gcf, otfs_figpath('reference_model', ['required_snr_evm_curves_4096_' channel_profile '.pdf']), 'ContentType', 'vector');
 %%
 figure('Color', 'w', 'Position', [100, 100, 640, 420]);
@@ -205,7 +205,7 @@ end
 yline(theory_req, '--', 'Color', 'k', 'LineWidth', 1.5, 'DisplayName', 'AWGN (theory)');
 xline(residual_pct, ':', 'Color', [0.4 0.4 0.4], 'LineWidth', 1.5, 'DisplayName', 'Pre-compensation residual');
 yline(check_snr_dB, ':', 'Color', [0.8500 0.3250 0.0980], 'LineWidth', 2, 'DisplayName', sprintf('%d dB', check_snr_dB));
-grid on; xlabel('Fractional Doppler shift (% of \Delta\nu)'); ylabel(sprintf('SNR required for BER = %.0e (dB)', target_ber));
+grid on; xlabel('Fractional Doppler shift (% of \Delta\nu)'); ylabel(sprintf('SNR required for BER = %.0e [dB]', target_ber));
 legend('Location', 'northwest');
 exportgraphics(gcf, otfs_figpath('reference_model', ['required_snr_vs_fractional_doppler_4096_' channel_profile '.pdf']), 'ContentType', 'vector');
 
@@ -229,16 +229,18 @@ function [nErr, nBits, evmMean, nFr] = simulateFrames(snrdB, dopplerBin, maxFram
         b = mod(f-1, ctx.num_blocks) + 1;
         Xgrid = ctx.blocks_3d(:, :, b);
 
-        chPilot = awgn(dopplerChannel(txPilot, ctx.fsamp, cp), snrdB, 'measured');
+        % Common noise level in both frames, set by the power of the data frame (see common/otfs_add_noise.m)
+        txData = helperOTFSmod(Xgrid, padLen, padType);
+        cleanData = dopplerChannel(txData, ctx.fsamp, cp);
+        chPilot = otfs_add_noise(dopplerChannel(txPilot, ctx.fsamp, cp), snrdB, cleanData);
         Ydd = helperOTFSdemod(chPilot(1:numSamps), M, padLen, 0, padType);
         Hdd = Ydd * conj(ctx.Pdd(1, ctx.pilotBin)) / (abs(ctx.Pdd(1, ctx.pilotBin))^2 + n0);
-        [lp, vp] = find(abs(Hdd) >= 0.05 * max(abs(Hdd(:))));
+        [lp, vp] = otfs_detect_taps(Hdd);
         est.pathGains = Hdd(sub2ind(size(Hdd), lp, vp));
         est.pathDelays = lp - 1;
         est.pathDopplers = vp - ctx.pilotBin;
 
-        txData = helperOTFSmod(Xgrid, padLen, padType);
-        chData = awgn(dopplerChannel(txData, ctx.fsamp, cp), snrdB, 'measured');
+        chData = otfs_add_noise(cleanData, snrdB, cleanData);
         G = sparse(getG(M, N, est, padLen, padType));
         if snrdB > 45, reg = 1e-10; else, reg = n0; end      % same rule as snr_sweep_study.m of this folder
         [y, ~] = pcg((G'*G) + reg*speye(numSamps), G' * chData(1:numSamps), ctx.pcg_tol, ctx.pcg_maxit);

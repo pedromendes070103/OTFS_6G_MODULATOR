@@ -1,4 +1,4 @@
-function S = precursor_for_leo()
+function S = precursor_for_leo(capture_file, pilot_boost)
 %PRECURSOR_FOR_LEO  Lightweight preprocessing of the UXA 4-QAM capture.
 %   S = precursor_for_leo()
 %
@@ -23,13 +23,15 @@ blockToAnalyze = 25;
 [blocks_3d, output_matrix_16bit, num_blocks, ~, ~, ~, txOut_matrix] = ...
     generate_otfs_reference_signal(M, N, padLen);
 pilotBin = floor(N/2) + 1;
-Pdd = zeros(M,N); Pdd(1, pilotBin) = exp(1i*pi/4);
+if nargin < 1 || isempty(capture_file), capture_file = 'iq_pilot.mat'; end   % capture of the design with the pilot amplified by 16
+if nargin < 2 || isempty(pilot_boost), pilot_boost = otfs_pilot_gain(); end % pilot amplitude of that capture (1 for the earlier unit-pilot captures, e.g. 'iq_start.mat')
+Pdd = zeros(M,N); Pdd(1, pilotBin) = pilot_boost * exp(1i*pi/4);
 frame_len = size(txOut_matrix, 1);
 evmMeas = comm.EVM('Normalization', 'Average constellation power');
 Meff = padLen + M;
 custom_demapper = @(Grid) fliplr(reshape((imag(Grid)<0)*2+(real(Grid)<0), 8, M*N/8).');
 
-d = load(otfs_datapath('iq_start.mat'));
+d = load(otfs_datapath(capture_file));
 Y = d.Y;
 rxRaw = Y(:); rxRaw_norm = rxRaw / rms(rxRaw);
 limiar_pico = 0.42;
@@ -60,7 +62,7 @@ snr_insitu_dB = 10*log10(signal_power_est / noise_power_est);
 n0_real = 1 / 10^(snr_insitu_dB/10);
 fprintf('In-situ SNR (Block %d): %.2f dB\n', blockToAnalyze, snr_insitu_dB);
 
-cfo_test = -35000:20:35000;
+cfo_test = -3500:1:-1000;
 metrica = zeros(size(cfo_test));
 for k = 1:length(cfo_test)
     rx_corr = rxWindow_raw .* exp(-1i * 2 * pi * cfo_test(k) * t_janela);

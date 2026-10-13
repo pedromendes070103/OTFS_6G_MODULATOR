@@ -17,30 +17,30 @@ entity lfsr_tx_struct is
 end lfsr_tx_struct;
 architecture structural of lfsr_tx_struct is 
   signal m_ready_net : std_logic_vector( 1-1 downto 0 );
-  signal reset_net : std_logic_vector( 1-1 downto 0 );
-  signal ce_net : std_logic;
-  signal clk_net : std_logic;
-  signal not_empty_y_net : std_logic_vector( 1-1 downto 0 );
-  signal seed_net : std_logic_vector( 16-1 downto 0 );
   signal load_net : std_logic_vector( 1-1 downto 0 );
-  signal resetn_y_net : std_logic_vector( 1-1 downto 0 );
-  signal fifo_dout_net : std_logic_vector( 16-1 downto 0 );
-  signal and_read_y_net : std_logic_vector( 1-1 downto 0 );
-  signal counter_end_op_net : std_logic_vector( 1-1 downto 0 );
-  signal or_reset_y_net : std_logic_vector( 1-1 downto 0 );
-  signal register_q_net : std_logic_vector( 1-1 downto 0 );
-  signal counter_op_net : std_logic_vector( 16-1 downto 0 );
-  signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
-  signal not_af_not_rst_y_net : std_logic_vector( 1-1 downto 0 );
   signal delay2_q_net : std_logic_vector( 1-1 downto 0 );
-  signal lfsr_dout_net : std_logic_vector( 16-1 downto 0 );
-  signal fifo_af_net : std_logic;
-  signal fifo_empty_net : std_logic;
+  signal reset_net : std_logic_vector( 1-1 downto 0 );
+  signal seed_net : std_logic_vector( 16-1 downto 0 );
+  signal fifo_dout_net : std_logic_vector( 16-1 downto 0 );
+  signal ce_net : std_logic;
+  signal delay1_q_net : std_logic_vector( 1-1 downto 0 );
+  signal resetn_y_net : std_logic_vector( 1-1 downto 0 );
+  signal not_empty_y_net : std_logic_vector( 1-1 downto 0 );
+  signal and_read_y_net : std_logic_vector( 1-1 downto 0 );
+  signal counter_op_net : std_logic_vector( 16-1 downto 0 );
+  signal not_af_not_rst_y_net : std_logic_vector( 1-1 downto 0 );
+  signal clk_net : std_logic;
+  signal counter_end_op_net : std_logic_vector( 1-1 downto 0 );
+  signal not_reset_del_y_net : std_logic_vector( 1-1 downto 0 );
   signal fifo_full_net : std_logic;
+  signal fifo_empty_net : std_logic;
+  signal lfsr_dout_net : std_logic_vector( 16-1 downto 0 );
+  signal register_q_net : std_logic_vector( 1-1 downto 0 );
   signal end_seq_op_net : std_logic_vector( 16-1 downto 0 );
+  signal fifo_af_net : std_logic;
+  signal or_reset_y_net : std_logic_vector( 1-1 downto 0 );
   signal not_af_y_net : std_logic_vector( 1-1 downto 0 );
   signal reset_delayed_y_net : std_logic_vector( 1-1 downto 0 );
-  signal not_reset_del_y_net : std_logic_vector( 1-1 downto 0 );
 begin
   load_net <= load;
   m_ready_net <= m_ready;
@@ -288,7 +288,7 @@ entity lfsr_tx is
 end lfsr_tx;
 architecture structural of lfsr_tx is 
   attribute core_generation_info : string;
-  attribute core_generation_info of structural : architecture is "lfsr_tx,sysgen_core_2025_1,{,compilation=IP Catalog,block_icon_display=Default,family=zynquplusRFSOC,part=xczu48dr,speed=-2-e,package=fsvg1517,synthesis_language=vhdl,hdl_library=xil_defaultlib,synthesis_strategy=Vivado Synthesis Defaults,implementation_strategy=Vivado Implementation Defaults,testbench=0,interface_doc=0,ce_clr=0,clock_period=52.0833,system_simulink_period=5.20833e-08,waveform_viewer=0,axilite_interface=0,ip_catalog_plugin=0,hwcosim_burst_mode=0,simulation_time=0,constant=1,counter=1,delay=2,fifo=1,lfsr=1,logical=8,register=1,relational=1,}";
+  attribute core_generation_info of structural : architecture is "lfsr_tx,sysgen_core_2025_1,{,compilation=IP Catalog,block_icon_display=Default,family=zynquplusRFSOC,part=xczu48dr,speed=-2-e,package=fsvg1517,synthesis_language=vhdl,hdl_library=xil_defaultlib,synthesis_strategy=Vivado Synthesis Defaults,implementation_strategy=Vivado Implementation Defaults,testbench=0,interface_doc=0,ce_clr=0,clock_period=52.0833,system_simulink_period=5.20833e-08,waveform_viewer=0,axilite_interface=0,ip_catalog_plugin=0,hwcosim_burst_mode=0,simulation_time=0.0078054,constant=1,counter=1,delay=2,fifo=1,lfsr=1,logical=8,register=1,relational=1,}";
   signal clk_1_net : std_logic;
   signal ce_1_net : std_logic;
 begin

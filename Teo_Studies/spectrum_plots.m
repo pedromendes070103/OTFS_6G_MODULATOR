@@ -1,4 +1,4 @@
-% =========================================================================
+﻿% =========================================================================
 % OTFS SPECTRUM PLOTS - THEORETICAL, AND SIMULATED IF AVAILABLE
 % =========================================================================
 % Does NOT clear the workspace: run this right after one of the BER/EVM
@@ -55,8 +55,8 @@ set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xline([-fsamp/2e6, fsamp/2e6], '--', 'Color', [0.3 0.3 0.3], 'LineWidth', 0.75, 'HandleVisibility', 'off');
 xlim([-fsamp_new/2e6, fsamp_new/2e6]);
 ylim([-90 5]);
-xlabel('Frequency (MHz)', 'FontWeight', 'normal');
-ylabel('Normalized PSD (dB)', 'FontWeight', 'normal');
+xlabel('Frequency [MHz]', 'FontWeight', 'normal');
+ylabel('Normalized PSD [dB]', 'FontWeight', 'normal');
 exportgraphics(gcf, otfs_figpath('reference_model', 'PSD_teo.pdf'), 'ContentType', 'vector');
 
 %% Received / combined / final plots - only if a study script has just run
@@ -88,8 +88,8 @@ set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xline([-fsamp/2e6, fsamp/2e6], '--', 'Color', [0.3 0.3 0.3], 'LineWidth', 0.75, 'HandleVisibility', 'off');
 xlim([-fsamp_new/2e6, fsamp_new/2e6]);
 ylim([-90 5]);
-xlabel('Frequency (MHz)', 'FontWeight', 'normal');
-ylabel('Normalized PSD (dB)', 'FontWeight', 'normal');
+xlabel('Frequency [MHz]', 'FontWeight', 'normal');
+ylabel('Normalized PSD [dB]', 'FontWeight', 'normal');
 exportgraphics(gcf, otfs_figpath('reference_model', 'PSD_rx.pdf'), 'ContentType', 'vector');
 
 %% Combined Tx/Rx spectrum (simple overlay, Rx referenced to Tx's peak so relative loss stays visible)
@@ -104,8 +104,8 @@ set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xline([-fsamp/2e6, fsamp/2e6], '--', 'Color', [0.3 0.3 0.3], 'LineWidth', 0.75, 'HandleVisibility', 'off');
 xlim([-fsamp_new/2e6, fsamp_new/2e6]);
 ylim([-140 5]);
-xlabel('Frequency (MHz)', 'FontWeight', 'normal');
-ylabel('Normalized PSD (dB)', 'FontWeight', 'normal');
+xlabel('Frequency [MHz]', 'FontWeight', 'normal');
+ylabel('Normalized PSD [dB]', 'FontWeight', 'normal');
 legend('Location', 'best');
 hold off;
 exportgraphics(gcf, otfs_figpath('reference_model', 'PSD_combined.pdf'), 'ContentType', 'vector');
@@ -148,8 +148,8 @@ set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xline([-fsamp/2e6, fsamp/2e6], '--', 'Color', [0.3 0.3 0.3], 'LineWidth', 0.75, 'HandleVisibility', 'off');
 xlim([-fsamp_new/2e6, fsamp_new/2e6]);
 ylim([-120 5]);
-xlabel('Frequency (MHz)', 'FontWeight', 'normal');
-ylabel('Normalized PSD (dB)', 'FontWeight', 'normal');
+xlabel('Frequency [MHz]', 'FontWeight', 'normal');
+ylabel('Normalized PSD [dB]', 'FontWeight', 'normal');
 legend('Location', 'south');
 hold off;
 exportgraphics(gcf, otfs_figpath('reference_model', 'PSD_tx_rx_comparison.pdf'), 'ContentType', 'vector');
