@@ -8,6 +8,18 @@ M_current = 512;      % Currently selected M (marked in the results table)
 N_current = 32;       % Currently selected N (marked in the results table)
 fc_GHz    = 3.5;      % Carrier frequency (GHz)
 
+% Doppler the grid is sized for
+%   'total'    : the uncompensated common Doppler of the satellite (the case of the thesis);
+%                the maximum shift must span at least 9 Doppler bins.
+%   'residual' : the common Doppler is pre-compensated by the terminal from its GNSS position and
+%                the ephemeris (3GPP TS 38.300), and the grid is sized for what remains (residual of
+%                the pre-compensation plus the differential Doppler of the terminal and scatterers):
+%                this must stay below eps_max of a Doppler bin, the fractional Doppler that the
+%                reference receiver tolerates (Section 4.1.2: about 20% at 18 dB, 10% with margin).
+doppler_mode = 'total';
+fd_res_Hz    = 1.6e3;  % residual Doppler to support in 'residual' mode (1.6 kHz: terminal at 500 km/h)
+eps_max      = 0.2;    % tolerated fractional Doppler in 'residual' mode
+
 % Orbital parameters, used to derive the worst-case Doppler shift
 G  = 6.6743e-11;      % Gravitational constant
 M_e = 5.9722e24;      % Earth mass (kg)
@@ -59,10 +71,16 @@ ratio_doppler_grid  = fd ./ doppler_res_grid;   % Doppler bins available across 
 
 %% Validity constraints
 cond_eff   = eff_grid >= 90;           % ZP overhead below 10%
-cond_frame = df_grid > 2 * fd;         % Subcarrier spacing large enough vs. Doppler
-cond_cov   = max_doppler_cov >= fd;    % Doppler coverage reaches the max shift
-cond_res   = T_frame_grid <= 1e-3;     % Frame duration within coherence time
-cond_bins  = ratio_doppler_grid >= 9; % At least 10 Doppler bins resolve fd
+if strcmp(doppler_mode, 'residual')
+    fd_grid = fd_res_Hz;                % Doppler that the grid has to handle
+    cond_bins = doppler_res_grid >= fd_res_Hz / eps_max;   % residual below eps_max of a bin
+else
+    fd_grid = fd;
+    cond_bins = ratio_doppler_grid >= 9;                   % at least 9 Doppler bins across fd
+end
+cond_frame = df_grid > 2 * fd_grid;    % Subcarrier spacing large enough vs. Doppler
+cond_cov   = max_doppler_cov >= fd_grid; % Doppler coverage reaches the shift to support
+cond_res   = T_frame_grid <= 1e-3;     % Frame duration within the 1 ms latency ceiling
 cond_leak  = true;                     % Placeholder: Doppler-rate leakage constraint disabled
 
 valid_region = cond_eff & cond_frame & cond_cov & cond_res & cond_bins & cond_leak;
@@ -91,6 +109,11 @@ resultsTable = table(valid_M, valid_N, valid_eff, valid_tframe, valid_maxcov, va
     'VariableNames', {'M', 'N', 'Efficiency_pct', 'T_frame_us', 'MaxDopplerCov_kHz', 'DopplerRes_kHz', 'DopplerBins', 'Chosen'});
 
 %% Display results
+if strcmp(doppler_mode, 'residual')
+    fprintf('\nGrid sized for a residual Doppler of %.2f kHz (common %.2f kHz pre-compensated), tolerance %.0f%% of a bin\n', fd_res_Hz/1e3, fd/1e3, 100*eps_max);
+else
+    fprintf('\nGrid sized for the uncompensated common Doppler of %.2f kHz (at least 9 bins)\n', fd/1e3);
+end
 fprintf('\nValid OTFS parameter combinations: %d found\n\n', height(resultsTable));
 if isempty(resultsTable)
     fprintf('No configuration satisfies all the defined hardware and channel constraints.\n');
