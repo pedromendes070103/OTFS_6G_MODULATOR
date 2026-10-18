@@ -15,13 +15,16 @@ function S = explore_channel_tail(fileName, cfgs)
 %      the data. The in-situ SNR of pratic_demod.m is the latter.
 %   3. Mean EVM with a channel model spanning delays -Kpre..Kpost, with the
 %      taps read from the pilot frame (available to a receiver) and with the
-%      taps fitted by least squares on the data frame (genie, a bound).
+%      taps fitted by least squares on the data frame (genie, a bound), with
+%      the taps of the known interpolation chain of the RF-DAC (PG269
+%      coefficients, sim_interp_filter_tail_pg269.m), and with a hybrid model
+%      (taps from the pilot at delays -3..3, known taps of the chain outside).
 %   4. Shape of the error cloud (circular or not) and search for the image
 %      term that an I/Q imbalance would produce, for the first and for the
 %      last model of the list.
 %
-%   See sim_interp_filter_tail.m for the response expected from an
-%   interpolation filter that is flat over 80% of the input band.
+%   See sim_interp_filter_tail_pg269.m for the response of the interpolation
+%   chain of the RF-DAC, computed from its published coefficients.
 %
 %   S = explore_channel_tail()                    % data/uxa_captures/iq_pilot.mat (pilot x16)
 %   S = explore_channel_tail('iq_start.mat')      % reference 4-QAM capture
@@ -48,7 +51,8 @@ ps = at(vb)+1-L; ok = ps >= 1 & (ps+2*L-1) <= numel(x); ps = ps(ok); vb = vb(ok)
 w = reshape(fracDelayFrame(x, ps(1)+L, L, tauOf(ps(1))), M+padLen, N);
 gN = mean(mean(abs(w(M+1:end,:)).^2)); n0 = gN / (mean(abs(w(:)).^2) - gN);
 Dmax = max(cfgs(:)); dl = -Dmax:Dmax;
-nB = numel(ps); ev = nan(nB, size(cfgs,1), 2);
+evalc('Rf = sim_interp_filter_tail_pg269();'); hKnown = Rf.taps(Rf.main + dl).';   % known chain, main tap = 1
+nSrc = 4; nB = numel(ps); ev = nan(nB, size(cfgs,1), nSrc);
 hAcc = zeros(1, numel(dl)); gData = zeros(padLen,1); gPilot = gData; pData = 0;
 Ec = {zeros(M*N, nB), zeros(M*N, nB)}; Rall = zeros(M*N, nB); nC = size(cfgs,1);
 for k = 1:nB
@@ -72,8 +76,14 @@ for k = 1:nB
     for ci = 1:size(cfgs,1)
         sel = dl >= -cfgs(ci,1) & dl <= cfgs(ci,2); ds = dl(sel);
         hfit = (Sx(:,sel) \ dat).'; hfit = hfit / hfit(ds == 0);
-        for src = 1:2
-            if src == 1, g = hpil(sel); else, g = hfit; end
+        hHyb = hKnown; hHyb(abs(dl) <= 3) = hpil(abs(dl) <= 3);
+        for src = 1:nSrc
+            switch src
+                case 1, g = hpil(sel);
+                case 2, g = hfit;
+                case 3, g = hKnown(sel);
+                case 4, g = hHyb(sel);
+            end
             G = sparse(MN, MN);
             for q = 1:numel(ds)
                 s = ds(q);
@@ -102,8 +112,8 @@ fprintf('Energy rel. peak: before the peak %.3f%%, delays 1..3 %.3f%%, delays 4.
     100*sum(abs(h(dl < 0)).^2), 100*sum(abs(h(dl >= 1 & dl <= 3)).^2), 100*sum(abs(h(dl > 3)).^2));
 fprintf('Guard power rel. data power: data frames %.1f dB (first sample %.1f dB, middle %.1f dB) | pilot frames, quiet part %.1f dB\n', ...
     10*log10(mean(gData)/sig), 10*log10(gData(1)/sig), 10*log10(mean(gData(11:30))/sig), 10*log10(mean(gPilot(3:12))/sig));
-fprintf('Mean EVM over the %d blocks:\n   delays      taps from the pilot   taps fitted on the data\n', nB);
-for ci = 1:nC, fprintf('  %3d..%-3d        %6.2f%%               %6.2f%%\n', -cfgs(ci,1), cfgs(ci,2), mean(ev(:,ci,1)), mean(ev(:,ci,2))); end
+fprintf('Mean EVM over the %d blocks:\n   delays    taps from the pilot  fitted on the data  known chain (PG269)  pilot -3..3 + known\n', nB);
+for ci = 1:nC, fprintf('  %3d..%-3d   %10.2f%%  %16.2f%%  %18.2f%%  %18.2f%%\n', -cfgs(ci,1), cfgs(ci,2), squeeze(mean(ev(:,ci,:), 1))); end
 names = {sprintf('delays %d..%d, taps from the pilot', -cfgs(1,1), cfgs(1,2)), sprintf('delays %d..%d, taps fitted on the data', -cfgs(nC,1), cfgs(nC,2))};
 for c = 1:2
     e = Ec{c}(:); r = Rall(:); rho = mean(e.^2) / mean(abs(e).^2); pw = mean(abs(e).^2);
@@ -117,7 +127,7 @@ for c = 1:2
     fprintf('Error cloud, %s: rms %.2f%% along the major axis (at %.0f deg) and %.2f%% along the minor one; largest image term %.1f dB\n', ...
         names{c}, S.cloud(c).major_pct, S.cloud(c).axis_deg, S.cloud(c).minor_pct, S.cloud(c).image_dB);
 end
-S.cfgs = cfgs; S.evm_pilot = mean(ev(:,:,1), 1); S.evm_data = mean(ev(:,:,2), 1); S.delays = dl; S.h = h;
+S.cfgs = cfgs; S.evm_pilot = mean(ev(:,:,1), 1); S.evm_data = mean(ev(:,:,2), 1); S.evm_known = mean(ev(:,:,3), 1); S.evm_hybrid = mean(ev(:,:,4), 1); S.delays = dl; S.h = h;
 S.guard_data_dB = 10*log10(mean(gData)/sig); S.guard_pilot_dB = 10*log10(mean(gPilot(3:12))/sig);
 end
 
