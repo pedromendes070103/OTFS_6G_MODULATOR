@@ -25,7 +25,7 @@ namespace eval ::xilinx::dsp::planaheaddriver {
 	set IP_LifeCycle_Menu {1}
 	set IP_Logo {sysgen_icon_100.png}
 	set IP_Name {LFSR_Tx}
-	set IP_Revision {422490536}
+	set IP_Revision {423075534}
 	set IP_Socket_IP {0}
 	set IP_Socket_IP_Proj_Path {}
 	set IP_Vendor_Text {User Company}
@@ -55,7 +55,7 @@ namespace eval ::xilinx::dsp::planaheaddriver {
 	set SynthesisTool {Vivado}
 	set TargetDir {C:/OTFS_Repo/IPS/QAM4096/IP_LFSR/ip/LFSR_Tx/src}
 	set TopLevelModule {lfsr_tx}
-	set TopLevelSimulinkHandle 339.008
+	set TopLevelSimulinkHandle 339.002
 	set VHDLLib {xil_defaultlib}
 	set TopLevelPortInterface {}
 	dict set TopLevelPortInterface seed Name {seed}

@@ -2,7 +2,7 @@
 --Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------
 --Tool Version: Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
---Date        : Fri Oct  9 22:29:19 2026
+--Date        : Fri Oct 16 16:59:51 2026
 --Host        : pedromendes running 64-bit major release  (build 9200)
 --Command     : generate_target LFSR_Tx_bd_wrapper.bd
 --Design      : LFSR_Tx_bd_wrapper

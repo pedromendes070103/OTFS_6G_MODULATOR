@@ -26,6 +26,7 @@ while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_her
 addpath(otfs_here); setup_otfs('qam4096'); clear otfs_here
 if exist('capture_file', 'var') || ~exist('Y', 'var')
     if ~exist('capture_file', 'var'), capture_file = 'iq_4096_pilot.mat'; end
+    qam4096_set_norm(capture_file);   % normalization of the build that produced the capture (see qam4096_set_norm)
     otfs_S = load(otfs_datapath(capture_file), 'Y'); Y = otfs_S.Y; clear otfs_S
 end
 
@@ -51,7 +52,7 @@ Pdd(1, pilotBin) = pilot_gain * exp(1i*pi/4);
 
 frame_len = size(txOut_matrix, 1);   % (M+padLen)*N, one block's sample count
 evmMeas = comm.EVM('Normalization', 'Average constellation power', ...
-    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * ((1 - 2^-15)/63)).^2));
+    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * qam4096_scale()).^2));
 % ^ real average power (~0.686) of the peak-scaled 4096-QAM reference; the default (1) would understate the EVM by ~17%
 
 % Hard-decision demapper: undo fator_escala, demodulate, then undo the

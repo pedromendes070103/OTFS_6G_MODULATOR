@@ -3,7 +3,7 @@
   "ip_inst": {
     "xci_name": "QAM_Mapper_0",
     "component_reference": "User_Company:VMC:QAM_Mapper:1.0",
-    "ip_revision": "422490627",
+    "ip_revision": "423075627",
     "gen_directory": "../../../../qam_mapper.gen/sources_1/ip/QAM_Mapper_0",
     "parameters": {
       "component_parameters": {
@@ -24,7 +24,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Flow" } ],
-        "IPREVISION": [ { "value": "422490627" } ],
+        "IPREVISION": [ { "value": "423075627" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../qam_mapper.gen/sources_1/ip/QAM_Mapper_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],

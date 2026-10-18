@@ -3,7 +3,7 @@
   "ip_inst": {
     "xci_name": "LFSR_Tx_0",
     "component_reference": "User_Company:VMC:LFSR_Tx:1.0",
-    "ip_revision": "422490536",
+    "ip_revision": "423075534",
     "gen_directory": "../../../../lfsr_tx.gen/sources_1/ip/LFSR_Tx_0",
     "parameters": {
       "component_parameters": {
@@ -24,7 +24,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Flow" } ],
-        "IPREVISION": [ { "value": "422490536" } ],
+        "IPREVISION": [ { "value": "423075534" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../lfsr_tx.gen/sources_1/ip/LFSR_Tx_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],

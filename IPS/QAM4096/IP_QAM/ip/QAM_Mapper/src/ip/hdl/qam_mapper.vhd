@@ -14,27 +14,27 @@ entity qam_mapper_struct is
   );
 end qam_mapper_struct;
 architecture structural of qam_mapper_struct is 
-  signal s_tvalid_net : std_logic_vector( 1-1 downto 0 );
+  signal slice7_y_net : std_logic_vector( 12-1 downto 0 );
+  signal slice6_y_net : std_logic_vector( 12-1 downto 0 );
+  signal slice5_y_net : std_logic_vector( 12-1 downto 0 );
   signal rom7_data_net : std_logic_vector( 32-1 downto 0 );
   signal rom5_data_net : std_logic_vector( 32-1 downto 0 );
-  signal rom3_data_net : std_logic_vector( 32-1 downto 0 );
-  signal clk_net : std_logic;
-  signal rom6_data_net : std_logic_vector( 32-1 downto 0 );
-  signal rom4_data_net : std_logic_vector( 32-1 downto 0 );
-  signal rom2_data_net : std_logic_vector( 32-1 downto 0 );
   signal rom1_data_net : std_logic_vector( 32-1 downto 0 );
-  signal ce_net : std_logic;
-  signal rom_data_net : std_logic_vector( 32-1 downto 0 );
-  signal concat_y_net : std_logic_vector( 256-1 downto 0 );
-  signal s_tdata_net : std_logic_vector( 96-1 downto 0 );
   signal slice_y_net : std_logic_vector( 12-1 downto 0 );
+  signal rom_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom4_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom6_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom3_data_net : std_logic_vector( 32-1 downto 0 );
+  signal rom2_data_net : std_logic_vector( 32-1 downto 0 );
   signal slice2_y_net : std_logic_vector( 12-1 downto 0 );
-  signal slice6_y_net : std_logic_vector( 12-1 downto 0 );
-  signal slice4_y_net : std_logic_vector( 12-1 downto 0 );
-  signal slice7_y_net : std_logic_vector( 12-1 downto 0 );
   signal slice1_y_net : std_logic_vector( 12-1 downto 0 );
-  signal slice5_y_net : std_logic_vector( 12-1 downto 0 );
   signal slice3_y_net : std_logic_vector( 12-1 downto 0 );
+  signal slice4_y_net : std_logic_vector( 12-1 downto 0 );
+  signal s_tvalid_net : std_logic_vector( 1-1 downto 0 );
+  signal s_tdata_net : std_logic_vector( 96-1 downto 0 );
+  signal ce_net : std_logic;
+  signal concat_y_net : std_logic_vector( 256-1 downto 0 );
+  signal clk_net : std_logic;
 begin
   m_tdata <= concat_y_net;
   m_tvalid <= s_tvalid_net;
@@ -312,8 +312,8 @@ end qam_mapper;
 architecture structural of qam_mapper is 
   attribute core_generation_info : string;
   attribute core_generation_info of structural : architecture is "qam_mapper,sysgen_core_2025_1,{,compilation=IP Catalog,block_icon_display=Default,family=zynquplusRFSOC,part=xczu48dr,speed=-2-e,package=fsvg1517,synthesis_language=vhdl,hdl_library=xil_defaultlib,synthesis_strategy=Vivado Synthesis Defaults,implementation_strategy=Vivado Implementation Defaults,testbench=0,interface_doc=0,ce_clr=0,clock_period=52.0833,system_simulink_period=5.20833e-08,waveform_viewer=1,axilite_interface=0,ip_catalog_plugin=0,hwcosim_burst_mode=0,simulation_time=0,concat=1,reinterpret=1,slice=9,sprom=8,}";
-  signal clk_1_net : std_logic;
   signal ce_1_net : std_logic;
+  signal clk_1_net : std_logic;
 begin
   qam_mapper_default_clock_driver : entity xil_defaultlib.qam_mapper_default_clock_driver 
   port map (

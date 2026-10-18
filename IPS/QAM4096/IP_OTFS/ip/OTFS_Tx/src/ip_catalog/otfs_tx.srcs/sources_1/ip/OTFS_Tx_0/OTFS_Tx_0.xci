@@ -3,7 +3,7 @@
   "ip_inst": {
     "xci_name": "OTFS_Tx_0",
     "component_reference": "User_Company:VMC:OTFS_Tx:1.0",
-    "ip_revision": "422490718",
+    "ip_revision": "423075670",
     "gen_directory": "../../../../otfs_tx.gen/sources_1/ip/OTFS_Tx_0",
     "parameters": {
       "component_parameters": {
@@ -24,7 +24,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Flow" } ],
-        "IPREVISION": [ { "value": "422490718" } ],
+        "IPREVISION": [ { "value": "423075670" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../otfs_tx.gen/sources_1/ip/OTFS_Tx_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],

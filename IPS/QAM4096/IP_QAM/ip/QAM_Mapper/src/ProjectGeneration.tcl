@@ -25,7 +25,7 @@ namespace eval ::xilinx::dsp::planaheaddriver {
 	set IP_LifeCycle_Menu {1}
 	set IP_Logo {sysgen_icon_100.png}
 	set IP_Name {QAM_Mapper}
-	set IP_Revision {422490627}
+	set IP_Revision {423075627}
 	set IP_Socket_IP {0}
 	set IP_Socket_IP_Proj_Path {}
 	set IP_Vendor_Text {User Company}
@@ -56,7 +56,7 @@ namespace eval ::xilinx::dsp::planaheaddriver {
 	set SynthesisTool {Vivado}
 	set TargetDir {C:/OTFS_Repo/IPS/QAM4096/IP_QAM/ip/QAM_Mapper/src}
 	set TopLevelModule {qam_mapper}
-	set TopLevelSimulinkHandle 3405.02
+	set TopLevelSimulinkHandle 3990
 	set VHDLLib {xil_defaultlib}
 	set TopLevelPortInterface {}
 	dict set TopLevelPortInterface s_tvalid Name {s_tvalid}

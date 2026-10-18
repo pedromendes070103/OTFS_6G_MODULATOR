@@ -13,13 +13,14 @@ otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here =
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4096'); clear otfs_here
 if nargin < 1 || isempty(fileName), fileName = 'iq_4096_pilot.mat'; end
+qam4096_set_norm(fileName);   % normalization of the build that produced the capture (see qam4096_set_norm)
 if nargin < 2 || isempty(pilotGain), pilotGain = otfs_pilot_gain(); end
 if nargin < 3, twoSided = [20 39]; end
 M = 512; N = 32; padLen = 40; padType = 'ZP'; Fs = 153.6e6; fc_carrier = 3.5e9; limiar_pico = 0.25; K_taps = 4;
 Meff = M + padLen; MN = Meff*N;
 [blocks_3d, ~, num_blocks, fator_escala, ~, ~, ~, txOut_matrix] = generate_otfs_reference_signal(M, N, padLen);
 pilotBin = floor(N/2) + 1; P = pilotGain * exp(1i*pi/4); frame_len = size(txOut_matrix, 1);
-Es = mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * ((1 - 2^-15)/63)).^2);
+Es = mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * qam4096_scale()).^2);
 step = 2*fator_escala;                              % distance between adjacent constellation points
 
 %% (1) Prediction from the reference grid

@@ -35,6 +35,7 @@ else
     fn = otfs_datapath(fileName);
     fileLabel = fileName;
 end
+qam4096_set_norm(fn);   % normalization of the build that produced the capture (see qam4096_set_norm)
 
 M = 512; N = 32; padLen = 40; padType = 'ZP'; Fs = 153.6e6;
 if nargin < 2 || isempty(pilotGain), pilotGain = otfs_pilot_gain(); end   % 1 for the unit-pilot captures
@@ -48,7 +49,7 @@ pilotBin = floor(N/2) + 1;
 Pdd = zeros(M,N); Pdd(1, pilotBin) = pilotGain * exp(1i*pi/4);
 frame_len = size(txOut_matrix, 1);
 evmMeas = comm.EVM('Normalization', 'Average constellation power', ...
-    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * ((1 - 2^-15)/63)).^2));
+    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * qam4096_scale()).^2));
 Meff = padLen + M;
 
 fprintf('=========== Channel-estimate genie test (4096-QAM): %s ===========\n', fileLabel);

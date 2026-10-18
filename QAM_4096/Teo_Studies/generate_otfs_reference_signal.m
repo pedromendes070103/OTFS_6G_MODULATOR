@@ -68,10 +68,10 @@ function [blocks_3d, output_matrix_16bit, num_blocks, fator_escala, tx_stream_fi
         matrix_of_integers(:, col) = output_matrix_16bit(:, start_bit:end_bit) * p2(:);
     end
 
-    % Ideal 4096-QAM constellation, peak-normalized to fit Q1.15 (matches scripts/main_calc.m)
+    % Ideal 4096-QAM constellation with the normalization of qam4096_scale (modulus of the corner point by default,
+    % as in scripts/main_calc.m; 'peak' for the captures of the earlier builds, see qam4096_set_norm)
     constelacao_ideal = qammod(0:4095, 4096, 'UnitAveragePower', false);
-    max_val = max(abs(real(constelacao_ideal)));
-    fator_escala = (1 - 2^-15) / max_val;
+    fator_escala = qam4096_scale();
     qam4096_lut_teo = constelacao_ideal * fator_escala;
 
     matrix_of_symbols = qam4096_lut_teo(matrix_of_integers + 1);

@@ -4,7 +4,7 @@
     "xci_name": "LFSR_Tx_bd_LFSR_Tx_1_0",
     "cell_name": "LFSR_Tx_1",
     "component_reference": "User_Company:VMC:LFSR_Tx:1.0",
-    "ip_revision": "422490536",
+    "ip_revision": "423075534",
     "gen_directory": "../../../../../../lfsr_tx.gen/sources_1/bd/LFSR_Tx_bd/ip/LFSR_Tx_bd_LFSR_Tx_1_0",
     "parameters": {
       "component_parameters": {
@@ -25,7 +25,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "422490536" } ],
+        "IPREVISION": [ { "value": "423075534" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../../../lfsr_tx.gen/sources_1/bd/LFSR_Tx_bd/ip/LFSR_Tx_bd_LFSR_Tx_1_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],

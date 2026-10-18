@@ -47,5 +47,6 @@ for k = [common, dirs]
 end
 setappdata(0, 'otfs_root', here);
 setappdata(0, 'otfs_mode', mode);
+if strcmp(mode, 'qam4096'), setappdata(0, 'qam4096_norm', 'modulus'); end   % see QAM_4096/Teo_Studies/qam4096_scale.m
 if nargout > 0, root = here; end
 end

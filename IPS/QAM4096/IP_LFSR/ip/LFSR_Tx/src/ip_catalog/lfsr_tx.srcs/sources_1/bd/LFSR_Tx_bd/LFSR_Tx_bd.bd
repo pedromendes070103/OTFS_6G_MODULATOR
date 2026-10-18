@@ -186,7 +186,7 @@
     "components": {
       "LFSR_Tx_1": {
         "vlnv": "User_Company:VMC:LFSR_Tx:1.0",
-        "ip_revision": "422490536",
+        "ip_revision": "423075534",
         "xci_name": "LFSR_Tx_bd_LFSR_Tx_1_0",
         "xci_path": "ip\\LFSR_Tx_bd_LFSR_Tx_1_0\\LFSR_Tx_bd_LFSR_Tx_1_0.xci",
         "inst_hier_path": "LFSR_Tx_1",

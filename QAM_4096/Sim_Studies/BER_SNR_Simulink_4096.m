@@ -1,4 +1,4 @@
-﻿% =========================================================================
+% =========================================================================
 % OTFS THEORY vs HARDWARE - POST-CHANNEL BER, EVM AND CONSTELLATION (4096-QAM)
 % =========================================================================
 % Does NOT clear the workspace: run this right after
@@ -82,7 +82,7 @@ pilotRef  = pilotGain * Pdd(1,pilotBin);    % pilot symbol as transmitted
 custom_demapper = @(Grid) ...
     fliplr(qamdemod(reshape(Grid(:), 8, []).' / fator_escala, 4096, 'UnitAveragePower', false));
 evmMeas = comm.EVM('Normalization', 'Average constellation power', ...
-    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * ((1 - 2^-15)/63)).^2));
+    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * qam4096_scale()).^2));
 % ^ real average power (~0.686) of the peak-scaled 4096-QAM reference; the default (1) would understate the EVM by ~17%
 
 num_cycle_frames = min(num_blocks, num_data_frames);
@@ -92,6 +92,8 @@ fprintf('Cycling through %d frame(s) common to both theory and hardware capture.
 % SNR_vec = 0:5:40;
 SNR_vec = 48;
 snr_for_constellation = 48;   % Which SNR's last trial to keep for the constellation plots (must be in SNR_vec)
+num_zoom_frames = 31;         % frames accumulated (at snr_for_constellation) for the zoomed constellation, so every point appears
+show_theory_cloud = true;     % zoomed constellation: also plot the floating-point symbols (light blue) besides the ideal points
 
 num_max_tramas_teste = 1000;
 
@@ -166,6 +168,12 @@ for idx = 1:length(SNR_vec)
         rx_bits_hw = demap_to_bits(custom_demapper(Xhat_otfs_sim));
         total_erros_hw = total_erros_hw + biterr(tx_bits_reais, rx_bits_hw);
         total_bits_hw = total_bits_hw + numel(tx_bits_reais);
+
+        if SNRdB == snr_for_constellation && trial <= num_zoom_frames   % symbols kept for the zoomed constellation
+            if trial == 1, zoom_teo = []; zoom_hw = []; end
+            zoom_teo = [zoom_teo; Xhat_otfs_teo(:)]; %#ok<AGROW>
+            zoom_hw  = [zoom_hw;  Xhat_otfs_sim(:)]; %#ok<AGROW>
+        end
     end
 
     berTeo_vec(idx) = total_erros_teo / total_bits_teo;
@@ -251,24 +259,32 @@ exportgraphics(fig_export, otfs_figpath('simulink', 'constellation_theory_vs_har
 disp('Comparative post-channel constellation saved as "constellation_theory_vs_hardware_overlay_4096.pdf"');
 
 %% Zoom on the central decision regions - Theory vs Hardware
-% With 4096 points the full overlay is a cloud. Zooming in on a few decision regions shows that the equalized symbols of
-% the floating-point model and of the fixed-point hardware coincide, and that the clusters are well inside their regions.
-d_lvl = 2 * (1 - 2^-15) / 63;                 % spacing between adjacent levels of the peak-scaled 4096-QAM
-half_win = 2.5 * d_lvl;
-fig_zoom = figure('Color', 'w', 'Position', [100, 100, 550, 550]);
+% With 4096 points the full overlay is a cloud. Zooming in on the 4 x 4 central decision regions shows that the equalized
+% hardware symbols are well inside their regions, around the ideal points (red crosses). The symbols of num_zoom_frames
+% frames are accumulated, so that every region of the window is populated; the window covers whole regions only.
+d_lvl = 2 * qam4096_scale();                  % spacing between adjacent levels of the 4096-QAM constellation
+half_win = 2 * d_lvl;                         % 4 x 4 whole decision regions (boundaries at -2d ... 2d)
+lv = (-1.5:1:1.5) * d_lvl;                    % ideal levels inside the window: +-d/2, +-3d/2
+[LI, LQ] = meshgrid(lv, lv);
+in_win = @(z) abs(real(z)) < half_win & abs(imag(z)) < half_win;
+fig_zoom = figure('Color', 'w', 'Position', [100, 100, 550, 650]);   % taller, for the legend below the square axes
 hold on;
-plot(real(Xhat_otfs_teo_plot(:)), imag(Xhat_otfs_teo_plot(:)), '.', ...
-    'Color', [0.3010 0.7450 0.9330], 'MarkerSize', 12, 'DisplayName', 'Theoretical (Floating-Point)');
-plot(real(Xhat_otfs_sim_plot(:)), imag(Xhat_otfs_sim_plot(:)), '.', ...
-    'Color', [0, 0.2, 0.5], 'MarkerSize', 5, 'DisplayName', 'Hardware (Fixed-Point)');
-for kb = -3:3                                 % decision boundaries between adjacent points
+if show_theory_cloud
+    plot(real(zoom_teo(in_win(zoom_teo))), imag(zoom_teo(in_win(zoom_teo))), '.', ...
+        'Color', [0.3010 0.7450 0.9330], 'MarkerSize', 5, 'DisplayName', 'Theoretical (Floating-Point)');
+end
+plot(real(zoom_hw(in_win(zoom_hw))), imag(zoom_hw(in_win(zoom_hw))), '.', ...
+    'Color', [0, 0.2, 0.5], 'MarkerSize', 4, 'DisplayName', 'Hardware (Fixed-Point)');
+plot(LI(:), LQ(:), 'x', 'Color', [0.85 0 0], 'MarkerSize', 8, 'LineWidth', 1.8, 'DisplayName', 'Ideal constellation point');
+for kb = -2:2                                 % decision boundaries between adjacent points
     xline(kb * d_lvl, '--', 'Color', [0.7 0.7 0.7], 'LineWidth', 0.5, 'HandleVisibility', 'off');
     yline(kb * d_lvl, '--', 'Color', [0.7 0.7 0.7], 'LineWidth', 0.5, 'HandleVisibility', 'off');
 end
 hold off;
+fprintf('Zoomed constellation: %d hardware symbols in the window (%d frames)\n', nnz(in_win(zoom_hw)), num_zoom_frames);
 ax = gca; ax.Color = 'w'; ax.XColor = 'k'; ax.YColor = 'k';
 axis([-half_win half_win -half_win half_win]); axis square;
-legend('Location', 'northeast', 'FontName', 'Arial');
+legend('Location', 'southoutside', 'Orientation', 'vertical', 'FontName', 'Arial', 'Box', 'on');   % one entry per line, centred below the axes
 xlabel('In-Phase (I)', 'FontName', 'Arial'); ylabel('Quadrature (Q)', 'FontName', 'Arial');
 exportgraphics(fig_zoom, otfs_figpath('simulink', 'constellation_zoom_theory_vs_hardware_4096.pdf'), 'ContentType', 'image', 'Resolution', 600);
 disp('Zoomed constellation saved as "constellation_zoom_theory_vs_hardware_4096.pdf"');

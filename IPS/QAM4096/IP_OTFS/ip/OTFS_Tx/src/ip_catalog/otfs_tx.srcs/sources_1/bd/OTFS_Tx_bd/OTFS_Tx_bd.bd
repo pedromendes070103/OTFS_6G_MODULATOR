@@ -304,7 +304,7 @@
     "components": {
       "OTFS_Tx_1": {
         "vlnv": "User_Company:VMC:OTFS_Tx:1.0",
-        "ip_revision": "422490718",
+        "ip_revision": "423075670",
         "xci_name": "OTFS_Tx_bd_OTFS_Tx_1_0",
         "xci_path": "ip\\OTFS_Tx_bd_OTFS_Tx_1_0\\OTFS_Tx_bd_OTFS_Tx_1_0.xci",
         "inst_hier_path": "OTFS_Tx_1",

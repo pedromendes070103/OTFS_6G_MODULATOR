@@ -1,4 +1,4 @@
-function R = ifft_cmodel_overflow_4096(vivadoRoot)
+function R = ifft_cmodel_overflow_4096(vivadoRoot, norm)
 %IFFT_CMODEL_OVERFLOW_4096 Why the fixed-point simulation does not show the IFFT overflow of 4096-QAM.
 %   Runs the bit-accurate C model of the AMD FFT v9.1 core (the one used by the Model Composer block,
 %   simulation_model = xfftv9_cmodel) on its own, with the configuration of the 4096-QAM IFFT:
@@ -18,10 +18,14 @@ function R = ifft_cmodel_overflow_4096(vivadoRoot)
 %
 %   R = ifft_cmodel_overflow_4096()                          Vivado in C:/Xilinx/2025.1/Vivado
 %   R = ifft_cmodel_overflow_4096('D:/Xilinx/2025.1/Vivado')
+%   R = ifft_cmodel_overflow_4096([], 'modulus')   with the normalization by the modulus of the corner point
+%                                                   (default 'peak': the earlier builds, where the overflow occurs)
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4096'); clear otfs_here
 if nargin < 1 || isempty(vivadoRoot), vivadoRoot = 'C:/Xilinx/2025.1/Vivado'; end
+if nargin < 2 || isempty(norm), norm = 'peak'; end
+qam4096_set_norm(norm);
 
 %% Build the MEX of the C model (once)
 cdir = fullfile(tempdir, 'xfft_v9_1_cmodel');

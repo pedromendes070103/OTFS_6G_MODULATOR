@@ -30,7 +30,7 @@ Pdd_pilot(1, pilotBin) = exp(1i*pi/4);
 %% Ideal 4096-QAM constellation, peak-normalized to fit Q1.15 (see generate_otfs_reference_signal.m)
 constelacao_ideal = qammod(0:4095, 4096, 'UnitAveragePower', false);
 max_val = max(abs(real(constelacao_ideal)));
-fator_escala = (1 - 2^-15) / max_val;
+fator_escala = qam4096_scale();   % same normalization as the mapper (see qam4096_scale.m)
 
 %% Calculate Doppler index from velocity
 % Orbital parameters, matching the other Teo_Studies scripts (LEO at 700 km)

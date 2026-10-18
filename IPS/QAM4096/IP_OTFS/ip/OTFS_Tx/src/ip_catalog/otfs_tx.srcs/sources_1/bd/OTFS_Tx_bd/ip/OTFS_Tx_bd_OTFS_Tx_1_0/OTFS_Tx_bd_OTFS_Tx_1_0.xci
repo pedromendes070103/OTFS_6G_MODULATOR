@@ -4,7 +4,7 @@
     "xci_name": "OTFS_Tx_bd_OTFS_Tx_1_0",
     "cell_name": "OTFS_Tx_1",
     "component_reference": "User_Company:VMC:OTFS_Tx:1.0",
-    "ip_revision": "422490718",
+    "ip_revision": "423075670",
     "gen_directory": "../../../../../../otfs_tx.gen/sources_1/bd/OTFS_Tx_bd/ip/OTFS_Tx_bd_OTFS_Tx_1_0",
     "parameters": {
       "component_parameters": {
@@ -25,7 +25,7 @@
       },
       "runtime_parameters": {
         "IPCONTEXT": [ { "value": "IP_Integrator" } ],
-        "IPREVISION": [ { "value": "422490718" } ],
+        "IPREVISION": [ { "value": "423075670" } ],
         "MANAGED": [ { "value": "TRUE" } ],
         "OUTPUTDIR": [ { "value": "../../../../../../otfs_tx.gen/sources_1/bd/OTFS_Tx_bd/ip/OTFS_Tx_bd_OTFS_Tx_1_0" } ],
         "SELECTEDSIMMODEL": [ { "value": "" } ],

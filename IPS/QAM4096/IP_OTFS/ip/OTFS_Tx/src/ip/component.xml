@@ -72,7 +72,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>1ed0a36f</spirit:value>
+            <spirit:value>70d707dd</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -88,7 +88,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>1ed0a36f</spirit:value>
+            <spirit:value>70d707dd</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -468,7 +468,7 @@
       <spirit:file>
         <spirit:name>hdl/otfs_tx.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_a98d82d4</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_c78a2666</spirit:userFileType>
         <spirit:logicalName>xil_defaultlib</spirit:logicalName>
       </spirit:file>
     </spirit:fileSet>
@@ -619,7 +619,7 @@
     <spirit:fileSet>
       <spirit:name>xilinx_miscfiles_view_fileset</spirit:name>
       <spirit:file>
-        <spirit:name>src/bd.tcl</spirit:name>
+        <spirit:name>../../../../../../../../Users/pedro/Desktop/bd.tcl</spirit:name>
         <spirit:fileType>tclSource</spirit:fileType>
       </spirit:file>
     </spirit:fileSet>
@@ -646,13 +646,13 @@
         <xilinx:xpmLibrary>XPM_FIFO</xilinx:xpmLibrary>
         <xilinx:xpmLibrary>XPM_CDC</xilinx:xpmLibrary>
       </xilinx:xpmLibraries>
-      <xilinx:coreRevision>422490719</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-10-09T22:30:42Z</xilinx:coreCreationDateTime>
+      <xilinx:coreRevision>423075671</xilinx:coreRevision>
+      <xilinx:coreCreationDateTime>2026-10-16T16:12:31Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2024.2</xilinx:xilinxVersion>
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="7555651c"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="5b7e8903"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="201bd372"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="a7199438"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="27ad16ff"/>
     </xilinx:packagingInfo>

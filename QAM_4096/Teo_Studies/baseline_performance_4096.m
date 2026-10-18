@@ -1,4 +1,4 @@
-﻿% =========================================================================
+% =========================================================================
 % BASELINE PERFORMANCE ASSESSMENT - 4096-QAM (VALUES FOR THE THESIS SECTION)
 % =========================================================================
 % 4096-QAM version of Teo_Studies/baseline_performance.m. One run, one
@@ -15,7 +15,7 @@
 %
 % See required_snr_study_4096.m for the notes on the EVM normalization
 % (comm.EVM AveragePower), the real Es and the solver settings.
-% clear; clc; close all;
+clear; clc; close all;
 %% Repository bootstrap: locate the repository root from this file and select the code base (runs from any folder)
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end

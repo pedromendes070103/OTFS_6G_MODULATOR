@@ -7,10 +7,10 @@ bits_per_sym = log2(modul); % 12 bits para 4096-QAM
 simbolos = 0:(modul-1);
 constelacao_ideal = qammod(simbolos, modul, 'UnitAveragePower', false); 
 
-% Normalização pelo PICO para evitar overflow no formato fi(1, 16, 15)
-% O limite positivo máximo do ufix_16_15 é (1 - 2^-15) = 0.999969
-max_val = max(abs(real(constelacao_ideal))); 
-fator_escala = (1 - 2^-15) / max_val;
+% Normalization by the modulus of the corner point, as in the 4-QAM mapper (components up to 0.7071, modulus <= 1),
+% so that the 32-point IFFT cannot overflow for any data (see Teo_Studies/qam4096_scale.m). The earlier builds used
+% the peak of each component, (1 - 2^-15)/63, which put the corner modulus at 1.414.
+fator_escala = qam4096_scale('modulus');
 
 % Aplicar escala e separar em I e Q
 constelacao_norm = constelacao_ideal * fator_escala;

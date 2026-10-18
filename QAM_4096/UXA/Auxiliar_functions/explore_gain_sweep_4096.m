@@ -46,6 +46,7 @@ switch variant
 end
 files = cell(numel(gainList), 2);
 for g = 1:numel(gainList), files{g,1} = [prefix tagList{g} '.mat']; files{g,2} = gainList(g); end
+qam4096_set_norm(files{1,1});   % normalization of the build that produced the capture (see qam4096_set_norm)
 
 M = 512; N = 32; padLen = 40; padType = 'ZP'; Fs = 153.6e6;
 fc_carrier = 3.5e9;
@@ -57,7 +58,7 @@ pilotBin = floor(N/2) + 1;
 Pdd = zeros(M,N); Pdd(1, pilotBin) = pilotGain * exp(1i*pi/4);
 frame_len = size(txOut_matrix, 1);
 evmMeas = comm.EVM('Normalization', 'Average constellation power', ...
-    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * ((1 - 2^-15)/63)).^2));
+    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * qam4096_scale()).^2));
 Meff = padLen + M;
 custom_demapper = @(Grid) fliplr(qamdemod(reshape(Grid(:), 8, []).' / fator_escala, 4096, 'UnitAveragePower', false));
 p2 = 2.^(11:-1:0);

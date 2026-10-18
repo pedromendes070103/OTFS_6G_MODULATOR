@@ -200,7 +200,7 @@
     "components": {
       "QAM_Mapper_1": {
         "vlnv": "User_Company:VMC:QAM_Mapper:1.0",
-        "ip_revision": "422490627",
+        "ip_revision": "423075627",
         "xci_name": "QAM_Mapper_bd_QAM_Mapper_1_0",
         "xci_path": "ip\\QAM_Mapper_bd_QAM_Mapper_1_0\\QAM_Mapper_bd_QAM_Mapper_1_0.xci",
         "inst_hier_path": "QAM_Mapper_1",

@@ -125,7 +125,7 @@ SNR_vec = [35, 40];
 berOTFS_matrix = zeros(length(SNR_vec), length(doppler_idx));
 evmOTFS_matrix = zeros(length(SNR_vec), length(doppler_idx));
 evmMeas = comm.EVM('Normalization', 'Average constellation power', ...
-    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * ((1 - 2^-15)/63)).^2));
+    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * qam4096_scale()).^2));
 % ^ real average power (~0.686) of the peak-scaled 4096-QAM reference; the default (1) would understate the EVM by ~17%
 
 frac_shift_pct = (doppler_idx - doppler_idx(1)) * 100;

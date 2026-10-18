@@ -37,6 +37,7 @@ if nargin < 5, twoSided = []; end
 if nargin < 6 || isempty(applyFracDelay), applyFracDelay = true; end
 Xfig = cell(1,2); evmFig = nan(1,2); rotFig = nan(1,2);
 fn = otfs_datapath(fileName);
+qam4096_set_norm(fileName);   % normalization of the build that produced the capture (see qam4096_set_norm)
 M = 512; N = 32; padLen = 40; padType = 'ZP'; Fs = 153.6e6;
 fc_carrier = 3.5e9; limiar_pico = 0.25;
 
@@ -46,7 +47,7 @@ Pdd = zeros(M,N); Pdd(1, pilotBin) = pilotGain * exp(1i*pi/4);
 frame_len = size(txOut_matrix, 1);
 MN = (padLen + M)*N;
 evmMeas = comm.EVM('Normalization', 'Average constellation power', ...
-    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * ((1 - 2^-15)/63)).^2));
+    'AverageConstellationPower', mean(abs(qammod(0:4095, 4096, 'UnitAveragePower', false) * qam4096_scale()).^2));
 
 d = load(fn); rxRaw = d.Y(:); rxRaw_norm = rxRaw / rms(rxRaw);
 hist_atraso = zeros(num_blocks,1); hist_pico = zeros(num_blocks,1);
