@@ -1,8 +1,8 @@
 % =========================================================================
-% OTFS 4-QAM SIMULATION PIPELINE, 2048 MHz BANDWIDTH (Vitis Model Composer / OTFS_4_maxfreq.slx)
+% OTFS 4-QAM SIMULATION PIPELINE, 1024 MHz BANDWIDTH (Vitis Model Composer / OTFS_4_maxfreq.slx)
 % =========================================================================
-% MAXIMUM-BANDWIDTH VARIANT of Sim_Studies/main_OTFS_pipeline.m: B = 2048 MHz, i.e. a 256 MHz clock for
-% the 8-lane datapath, model Models/OTFS_4_maxfreq.slx, IPs exported to IPS/QAM4/B2048/.
+% MAXIMUM-BANDWIDTH VARIANT of Sim_Studies/main_OTFS_pipeline.m: B = 1024 MHz, i.e. a 128 MHz clock for
+% the 8-lane datapath, model Models/OTFS_4_maxfreq.slx, IPs exported to IPS/QAM4/B1024/.
 %
 % Targets Models/OTFS_4_maxfreq.slx, the design in which the DAC Output
 % Controller amplifies the pilot frame by 16 (a 4-bit shift, see
@@ -33,7 +33,7 @@ clear otfs_here
 M = 512; N = 32; padLen = 40;
 padType = 'ZP';   % Matches the ZP framing generate_otfs_reference_signal.m and the model both use
 novo_modelo = 'OTFS_4_maxfreq'; % Models/OTFS_4_maxfreq.slx
-B_MHz = 2048;   % -> f_block = 256 MHz, T_fpga = 3.90625 ns
+B_MHz = 1024;   % -> f_block = 128 MHz, T_fpga = 7.8125 ns
 PILOT_GAIN_BOOST = otfs_pilot_gain(); % pilot frame amplified by 16 after the IFFT, in the DAC Output Controller (before the external x1.5 DIGITAL_GAIN)
 
 % Clock properties - read directly by blocks inside OTFS_4_maxfreq.slx, keep names/values in sync with the model
@@ -66,7 +66,7 @@ subsystems = {
 };
 
 nome_pastas_ips = {'IP_LFSR', 'IP_QAM', 'IP_OTFS'};
-raiz_exportacao = strrep(fullfile(raiz_projeto, 'IPS', 'QAM4', sprintf('B%d', round(B_MHz))), '\', '/');   % IPS/QAM4/B2048
+raiz_exportacao = strrep(fullfile(raiz_projeto, 'IPS', 'QAM4', sprintf('B%d', round(B_MHz))), '\', '/');   % IPS/QAM4/B1024
 
 stopTime_original = '0.0006';
 set_param(novo_modelo, 'StopTime', '0.0006');

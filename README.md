@@ -5,10 +5,13 @@ Code that accompanies the MSc thesis on a hardware-efficient **OTFS (Zak transfo
 - the **reference model** (pure MATLAB): OTFS modulation, LEO channel, pilot-based estimation, LMMSE receiver and all the performance studies;
 - the **Simulink / Vitis Model Composer** fixed-point model and the scripts that validate it against theory and export the IP cores;
 - the **Vivado / Vitis** material (exported IPs, ILA and behavioural-simulation validation, frequency planning, Vitis automation);
+- the **interpolation filter by 2 in the PL** that the final build places between the modulator and the RF Data Converter (design, Model Composer model and IP core, bit-exact checks), and the receiver used for its captures (`DAC_Interp_Studies/`);
 - the **analysis of the real captures** taken with a Keysight UXA (demodulation, EVM/BER, carrier and sampling-clock corrections);
 - everything twice: for **4-QAM** (the main design) and for **4096-QAM** (scalability study).
 
 **Design conventions used everywhere.** The pilot frame is amplified by 16 (a 4-bit shift in the DAC output stage; `common/otfs_pilot_gain.m`), the noise of every simulation has the same level in the pilot and data frames (`common/otfs_add_noise.m`), and the channel taps are detected with a noise-aware threshold (`common/otfs_detect_taps.m`). `Teo_Studies/pilot_noise_study.m` shows why: with a pilot of unit amplitude and a common noise level, the pilot-based estimate fails at the operating SNR. The scripts can still process captures of the earlier build, whose pilot had unit amplitude (`pilot_gain = 1; K_taps = 4; two_sided_taps = [];`), but that material (captures, screenshots, ILA exports and the scripts of the earlier models, in folders named `legacy_unit_pilot`) is **not part of this repository**. A capture placed in `data/uxa_captures/legacy_unit_pilot/` is found by name and is processed with a unit pilot by the functions that choose the pilot amplitude by themselves (`common/otfs_capture_pilot_gain.m`).
+
+**Two hardware builds.** The results of the thesis come from the **final build**, with the PL interpolation filter and the RF Data Converter interpolating by 20: its captures are in `captures_interp/` and its analysis in `DAC_Interp_Studies/` (receiver with the timing corrected by resampling the whole capture at the symbol instants and a short channel model). The captures in `data/uxa_captures/` and the analysis in `UXA/` and `QAM_4096/UXA/` are from the **earlier build without the filter** (RF Data Converter at 40x); they are kept because several studies of the repository use them.
 
 Everything that can run without Simulink, Model Composer or Vivado was re-run from this repository (see [section 9](#9-what-was-tested)).
 
@@ -21,7 +24,7 @@ Everything that can run without Simulink, Model Composer or Vivado was re-run fr
 | MATLAB | R2024b (developed and tested with it) |
 | Toolboxes | Communications Toolbox, Signal Processing Toolbox |
 | Only for the hardware flow | Simulink, Vitis Model Composer 2025.1, Vivado 2024.2, Vitis 2024.2 (see [section 7](#7-simulink-vivado-and-vitis-hardware-flow)) |
-| Data | ~550 MB of IQ captures in `data/` (about 12 MB each, see [section 6](#6-data)); consider Git LFS (see `.gitattributes`). If you cloned with Git LFS, run `git lfs pull` |
+| Data | ~550 MB of IQ captures in `data/` and ~320 MB in `captures_interp/` (see [section 6](#6-data)), tracked with Git LFS (see `.gitattributes`). After cloning, run `git lfs pull` |
 
 ## 2. Quick start
 
@@ -30,11 +33,13 @@ cd <path to this repository>      % only needed once per MATLAB session
 setup_otfs                        % puts the code on the MATLAB path (4-QAM mode by default)
 
 snr_sweep_study                   % 4-QAM BER/EVM vs SNR  -> figures/qam4/reference_model/
-gen_thesis_figs                   % analysis of the UXA capture -> figures/qam4/uxa/
+gen_thesis_figs                   % analysis of a capture of the build without the filter -> figures/qam4/uxa_thesis/
 
 setup_otfs('qam4096')             % switch to the 4096-QAM code base
-gen_thesis_figs_4096              % -> figures/qam4096/uxa/
+gen_thesis_figs_4096              % -> figures/qam4096/uxa_thesis/
 ```
+
+The figures and numbers of the final build (chapter 5 of the thesis) are produced by the scripts of `DAC_Interp_Studies/thesis_figs/`, for example `gen_thesis_figs_v3c('4qam')` and `gen_thesis_figs_v3c('4096')` (see `DAC_Interp_Studies/README.md`).
 
 You can also run any script with the **Run** button or from any other folder (`run('.../Teo_Studies/snr_sweep_study.m')`): every entry-point script starts with a small *bootstrap* block that finds the repository root from the script's own location and selects the right code base, so **no `cd` and no `addpath` is needed**. Running a single section from the editor (F9) works as long as MATLAB's current folder is inside the repository.
 
@@ -53,11 +58,13 @@ UXA/Auxiliar_functions/ Thesis figures, diagnostics and the sampling-delay corre
 QAM_4096/               The same four folders for 4096-QAM: Teo_Studies, Sim_Studies, scripts, UXA, ILA
 Pilot_Max/              Only IPS/ (IPs of Models/OTFS_4_Pilot.slx, read by the Vivado project); the x16-pilot scripts were merged into the root tree (see Pilot_Max/README.md)
 Viv_Studies/            Vivado behavioural-simulation validation and RF-DAC frequency planning
-ILA/                    ILA capture validation (ila_dac_validation.m; the captures are data/iladata_*.csv)
-Models/                 Simulink models: OTFS_4_Pilot.slx (4-QAM, the design), OTFS_4_maxfreq.slx (2048 MHz), OTFS_4096.slx; OTFS_4.slx is the earlier unit-pilot model
+ILA/                    ILA capture validation (ila_dac_validation.m; ila_interp2x_validation.m for the final build, data/ila_v3c/)
+DAC_Interp_Studies/     RF-DAC interpolation chain (PG269 coefficients), PL 2x interpolation filter (design, RTL, Model Composer model and IP) and the receiver timing correction
+Models/                 Simulink models: OTFS_4_Pilot.slx (4-QAM, the design), OTFS_4_maxfreq.slx (1024 MHz), OTFS_4096.slx; OTFS_4.slx is the earlier unit-pilot model
 IPS/                    IP cores exported from Model Composer (LFSR, QAM mapper, OTFS modulator)
-data/                   ILA captures of the modulator output (iladata_4qam.csv, iladata_4096qam.csv)
-data/uxa_captures/      IQ captures (.mat) and analyzer screenshots
+data/                   ILA captures of the modulator output (iladata_*.csv: build without the filter; ila_v3c/: final build)
+data/uxa_captures/      IQ captures (.mat) and analyzer screenshots of the build without the filter
+captures_interp/        IQ captures of the final build used by the thesis (see captures_interp/README.md)
 figures/                Generated figures and tables (empty in git; recreated by the scripts)
 ```
 
@@ -75,6 +82,7 @@ figures/                Generated figures and tables (empty in git; recreated by
 | `uxa_thesis` | `gen_thesis_figs`, `gen_thesis_figs_4096`, `channel_leo_static_fast` (the figures of the thesis chapter on the real captures) |
 | `uxa_diagnostics` | `explore_*`, `check_rotation_4096` |
 | `vivado`, `ila` | `Viv_Studies`, `ILA` |
+| `interp2x`, `uxa_v3c` | `DAC_Interp_Studies/thesis_figs` (filter, PAPR, model figure; demodulation of the final build) |
 | `tables` | CSV tables (`M_N_sel`) |
 
 Functions that take an `outDir` argument (`gen_thesis_figs`, `channel_leo_static_fast`, `explore_frac_delay`, ...) write there instead when you pass it.
@@ -131,7 +139,7 @@ Functions that take an `outDir` argument (`gen_thesis_figs`, `channel_leo_static
 
 | File | What it does |
 |---|---|
-| `main_OTFS_pipeline` / `main_OTFS_pipeline_maxfreq` / `main_OTFS_pipeline_4096` | Sets the model variables, opens `Models/OTFS_4_Pilot.slx` / `OTFS_4_maxfreq.slx` (2048 MHz) / `OTFS_4096.slx`, runs it, validates pre-IFFT, post-IFFT and DAC output against theory (fixed-point vs floating-point, with the residual EVM) and, only if all pass, exports the IPs (`Pilot_Max/IPS/`, `IPS/QAM4/B2048/`, `IPS/QAM4096/`) and saves the model |
+| `main_OTFS_pipeline` / `main_OTFS_pipeline_maxfreq` / `main_OTFS_pipeline_4096` | Sets the model variables, opens `Models/OTFS_4_Pilot.slx` / `OTFS_4_maxfreq.slx` (1024 MHz) / `OTFS_4096.slx`, runs it, validates pre-IFFT, post-IFFT and DAC output against theory (fixed-point vs floating-point, with the residual EVM) and, only if all pass, exports the IPs (`Pilot_Max/IPS/`, `IPS/QAM4/B1024/`, `IPS/QAM4096/`) and saves the model |
 | `run_sim_only_4qam` / `run_sim_only_maxfreq` / `run_sim_only_4096` | The same validation without exporting IPs or saving the model, followed (4-QAM, 4096-QAM) by the channel comparison below; the output is also written to `mc_log_*.txt` in the repository root |
 | `BER_SNR_Simulink` / `BER_SNR_Simulink_4096` | After the pipeline (same session): pushes the theoretical and the DAC-captured waveforms through the same channel + LMMSE and compares BER, EVM and constellations |
 | `scripts/main_calc` | LUT of the mapper, pilot ROM and LFSR seeds read by the model (4096-QAM version: 96-bit LFSR, peak-normalized 4096-point LUT) |
@@ -140,7 +148,9 @@ Functions that take an `outDir` argument (`gen_thesis_figs`, `channel_leo_static
 | `scripts/vitis_update` | Sets the Hub target board and clocks; kept for manual use |
 | `scripts/create_layout_simulink` | Auto-generated by Simulink (model layout script); do not edit |
 
-### 5.4 Real captures (`UXA/`, `QAM_4096/UXA/`)
+### 5.4 Real captures of the build without the filter (`UXA/`, `QAM_4096/UXA/`)
+
+These scripts analyse the captures of `data/uxa_captures/` (RF Data Converter at 40x, no PL filter). The receiver of the final build, with the same CFO estimation, LMMSE equalizer and pilot-based channel estimate, but with the timing corrected by one resampling of the whole capture, is `DAC_Interp_Studies/temporizacao/recetor_temporizacao.m`.
 
 | File | What it does | Output (`figures/<mode>/uxa/`) |
 |---|---|---|
@@ -183,23 +193,39 @@ Functions that take an `outDir` argument (`gen_thesis_figs`, `channel_leo_static
 |---|---|
 | `Viv_Studies/vivado_dac_validation` | Validates the DAC output of a Vivado behavioural simulation (`data_otfs_simulation.csv`, 256-bit words = 8 lanes of Q1.15) against theory |
 | `Viv_Studies/plan_freq` | Function `plan_freq(fc, BW)`: RF-DAC sampling frequency, Nyquist zone, interpolation and PL clock for a carrier and a bandwidth, e.g. `plan_freq(3.5e9, 150e6)` |
-| `ILA/ila_dac_validation` | `ila_dac_validation('qam4')` / `('qam4096')`: compares an ILA capture of the modulator output (`data/iladata_4qam.csv`, `data/iladata_4096qam.csv`) with the reference waveform. Finds the 256-bit bus and the valid flag in the CSV by itself, locates the capture in the transmitted sequence, estimates the digital gain and reports the error and any sample that deviates. 4-QAM: maximum error 8.2e-5 (the fixed-point error of the model). 4096-QAM: the same except 12 samples of block 3, in the delay rows predicted by `ifft_overflow_4096` |
+| `ILA/ila_dac_validation` | `ila_dac_validation('qam4')` / `('qam4096')` or `ila_dac_validation(mode, csvFile)`: compares an ILA capture of the modulator output with the reference waveform. Finds the 256-bit bus and the valid flag in the CSV by itself, locates the capture in the transmitted sequence (circular correlation), estimates the digital gain and reports the error and any sample that deviates. The default files `data/iladata_4qam.csv` and `data/iladata_4096qam.csv` are from the build without the filter (4-QAM: maximum error 8.2e-5; 4096-QAM: 12 samples of block 3 hit by the IFFT overflow of the peak-normalized constellation used then) |
+| `ILA/ila_interp2x_validation` | `ila_interp2x_validation('qam4')` / `('qam4096')`: the two ILA captures of the final build (`data/ila_v3c/`): the modulator output at 19.2 MHz against the floating-point reference (0.0096 % and 0.0219 %), and the output of the PL filter at 38.4 MHz against the reference interpolated with the quantized coefficients (0.0109 % and 0.0222 %, at most 3 and 4 LSB); figures of the start-up and of the filter output (`figures/<mode>/ila/`) |
+
+### 5.6 RF-DAC interpolation chain and PL interpolation filter (`DAC_Interp_Studies/`)
+
+| File | What it does |
+|---|---|
+| `tx_options.m` | Responses of the RF-DAC interpolation chains (coefficients of PG269 v2.6, pp. 123-125) and of candidate PL 2x filters: response at the band edge, emission outside the band, error left for a receiver that keeps +-76.8 MHz, DSP cost |
+| `pl_interp2x/gen_pl_interp_coe.m` | Design of the PL filter (Parks-McClellan, 251 taps, pass band to 76.8 MHz, stop band from 80.8 MHz at 60 dB, 18-bit coefficients): writes `pl_interp2x_251.coe` and the RTL test vectors |
+| `thesis_figs/interp2x_design_figs.m` | Responses of the chain with and without the PL filter, predicted emitted spectrum and ACPR of the test stream (`figures/qam4/interp2x/`) |
+| `interp2x_mc/` | Model Composer model of the filter (`interp2x_ip_v3c.slx`, 8 samples per 38.4 MHz cycle), its bit-exact checks against the MATLAB model, the exported IP core (`ip/IP_INTERP2X_V3C/`) and its HDL simulation (`phase_test/`); the scripts call `mc_env.m` to set up Model Composer |
+| `temporizacao/recetor_temporizacao.m` | Receiver of the final build: drift and offset estimated from the pilots and refined once, then the whole capture resampled once at the symbol instants (optionally cut to +-76.8 MHz for captures wider than 153.6 MS/s), 1 tap, 4 taps or two-sided channel model |
+| `thesis_figs/` | Figures and numbers of chapter 5 for the final build: demodulation (`gen_thesis_figs_v3c`), PAPR (`papr_v3c`), Doppler per path (`ntn_doppler_v3c`), ACP (`acp_oob_v3c`), model figure (`interp2x_model_fig`) |
+
+See `DAC_Interp_Studies/README.md` for every script of the folder.
 
 ## 6. Data
 
-`data/uxa_captures/`: complex baseband IQ captured with the Keysight UXA (153.6 MS/s, carrier 3.5 GHz, 10 ms = 1 536 001 samples, variable `Y`).
+**Final build (PL interpolation filter).** `captures_interp/` holds the captures used by chapter 5 of the thesis (see `captures_interp/README.md`), and `data/ila_v3c/` the ILA exports of the modulator output (19.2 MHz) and of the filter output (38.4 MHz).
+
+**Build without the filter.** `data/uxa_captures/`: complex baseband IQ captured with the Keysight UXA (153.6 MS/s, carrier 3.5 GHz, 10 ms = 1 536 001 samples, variable `Y`). The EVM values below are those of the receiver of `UXA/` for that build.
 
 | File | Content |
 |---|---|
-| `iq_pilot.mat` | **4-QAM, reference capture of the thesis** (pilot x16, 31 blocks). Default of `UXA/pratic_demod.m` and `gen_thesis_figs`: mean EVM 4.22 % with the two-sided channel model (6.01 % with 4 one-sided taps, 5.53 % with 7), no bit errors |
+| `iq_pilot.mat` | **4-QAM, reference capture of the build without the filter** (pilot x16, 31 blocks). Default of `UXA/pratic_demod.m` and `gen_thesis_figs`: mean EVM 4.22 % with the two-sided channel model (6.01 % with 4 one-sided taps, 5.53 % with 7), no bit errors |
 | `iq_pilot_start.mat` | 4-QAM, second capture in another session: 4.48 % |
 | `iq_pilot_2ghz.mat` | 4-QAM at a carrier of **2.0 GHz** (first Nyquist zone): 4.12 %. Process with `gen_thesis_figs(out, 'iq_pilot_2ghz.mat', [], [], [], 2.0e9)` |
 | `iq_pilot_gain02.mat` ... `iq_pilot_gain20.mat` | 4-QAM, digital gain 0.2 to 2.0 (`explore_gain_sweep`) |
 | `iq_gauss.mat`, `iq_gaussv2.mat` | 4-QAM captured at **200 MSps** with the analyzer's Gaussian filter (filter BW 200 MHz and 153.6 MHz). They need resampling to 153.6 MSps before demodulation and show the same chain-response tail as `iq_pilot.mat`: evidence that the tail does not come from the analyzer's digital filter |
-| `iq_4096_pilot.mat` | **4096-QAM, reference capture of the thesis** (pilot x16, 31 blocks): 7.18 %, and 4.45 % without the 332 symbols hit by the IFFT overflow (`ifft_overflow_4096`) |
+| `iq_4096_pilot.mat` | **4096-QAM, reference capture of the build without the filter** (pilot x16, 31 blocks, peak-normalized constellation): 7.18 %, and 4.45 % without the 332 symbols hit by the IFFT overflow (`ifft_overflow_4096`) |
 | `iq_4096_pilot_gain02.mat` ... `_gain20.mat` | 4096-QAM, digital gain 0.2 to 2.0 |
 | `iq_4096_pilot_noinv.mat` | 4096-QAM with the **inverse sinc filter of the DAC disabled** at run time (`XRFdc_SetInvSincFIR(..., 0)`): same result, which rules that filter out |
-| `screenshots/qam4_3500MHz`, `qam4_2000MHz`, `qam4096_3500MHz`, `qam4_2048MHz_bandwidth` | Analyzer screenshots (spectrum, channel power, ACPR). No IQ could be captured for the 2048 MHz configuration (the analyzer's IQ bandwidth is limited to 1.25 GHz) |
+| `screenshots/qam4_3500MHz`, `qam4_2000MHz`, `qam4096_3500MHz`, `qam4_2048MHz_bandwidth` | Analyzer screenshots (spectrum, channel power, ACPR) of the build without the filter, including an earlier 2048 MHz configuration whose IQ could not be captured (the analyzer's IQ bandwidth is limited to 1.25 GHz); the final wide-band build is the 1024 MSps one of `captures_interp/` |
 
 ## 7. Simulink, Vivado and Vitis (hardware flow)
 
@@ -212,16 +238,19 @@ These steps need the AMD tools and were **not re-run** when this repository was 
 
 Typical flow: `Sim_Studies/main_OTFS_pipeline` (validates `Models/OTFS_4_Pilot.slx` and exports the IPs to `Pilot_Max/IPS/`; `Sim_Studies/run_sim_only_4qam` does the validation and the channel comparison without exporting or saving) → import the IPs into a Vivado block design (RF Data Converter, Clocking Wizard, GPIOs; see the thesis) → `Viv_Studies/vivado_dac_validation` and `ILA/ila_dac_validation` to validate the behavioural simulation and the ILA capture.
 
-`IPS/` holds the exported IP cores (`QAM4`, `QAM4/B2048`, `QAM4096`; each with `IP_LFSR`, `IP_QAM`, `IP_OTFS`): the packaged IP (`src/ip/`) and its HDL. Simulink cache and Model Composer build files were removed; they are regenerated by the pipeline.
+`IPS/` holds the exported IP cores (`QAM4`, `QAM4/B2048` of the earlier 2048 MHz configuration, `QAM4096`; each with `IP_LFSR`, `IP_QAM`, `IP_OTFS`): the packaged IP (`src/ip/`) and its HDL. Simulink cache and Model Composer build files were removed; they are regenerated by the pipeline. The IP core of the PL interpolation filter is `DAC_Interp_Studies/interp2x_mc/ip/IP_INTERP2X_V3C/`.
 
 ## 8. Known limitations
 
-- **IFFT overflow with 4096-QAM.** The FFT core is used in scaled mode with two bits of scaling in its first stage, which is not enough for some combinations of corner symbols of the peak-scaled 4096-QAM constellation: 332 symbols of the 31 reference blocks are corrupted (see `ifft_overflow_4096` and the thesis). It does not happen with 4-QAM. It can be removed with one more bit of scaling in the first stage or with a back-off of the constellation by 1.24 dB; neither is applied here. The fixed-point simulation does not reproduce it.
+- **IFFT headroom with 4096-QAM.** The FFT core is used in scaled mode with two bits of scaling in its first stage. With the constellation normalized by the peak of each component, some combinations of corner symbols overflowed it (332 symbols of the captures `iq_4096_pilot*.mat`, see `ifft_overflow_4096`). The current 4096-QAM design normalizes the constellation by the modulus of its corner point, `1/(63*sqrt(2))`, which gives the IFFT the same headroom as 4-QAM (`ifft_headroom_4096`); the captures of the final build are free of it.
 - The digital-gain multiplier of the DAC output block saturates in all the current models (the default gain is `0xC000` = 1.5, see the thesis).
 - In both pipelines (`Sim_Studies/main_OTFS_pipeline.m`, `QAM_4096/Sim_Studies/main_OTFS_pipeline_4096.m`) the Model Composer Hub is configured (clock periods, export folder) **before** the simulation, so that it matches `f_block` and the blocks of the model; `scripts/generate_IP.m` then only isolates and generates each block. The Hub only accepts `OTFS_Tx` as a valid subsystem while the simulation taps of `Mem_DD` (`OR`, `Delay`, `To Workspace15`) are commented out, so the pipelines comment them out for the configuration and restore them before the simulation; the Hub settings persist. The taps are commented out again for the IP generation and the model is saved in that state. The pipelines must be run from the MATLAB desktop started by Model Composer: from `matlab -batch` the RTL co-simulation of the FFT block through Vivado's xsim fails with "Spawn failed: Broken pipe".
 - `scripts/create_layout_simulink.m` contains one machine-specific temporary path inside a `try/catch`; it is harmless.
-- The 4096-QAM analysis of the real capture does not reach error-free demodulation: the measured EVM (7.18 %, or 4.45 % without the symbols hit by the IFFT overflow) is far above the roughly 0.7 % needed for a BER of 10⁻⁵ (measurement chain of the setup, see the thesis).
+- 4096-QAM is not demodulated error-free in the test setup: with the final build the EVM is 1.30 % with 4 taps and 1.12 % with the two-sided model (BER 6.1e-3 and 2.6e-3, those of AWGN for that EVM), above the roughly 0.68 % needed for a BER of 10⁻⁵, a limit set by the noise of the measurement chain (in-situ SNR 39.5 dB, see the thesis).
+- The scripts of `DAC_Interp_Studies/` assume the repository at `C:\OTFS_Repo` (see `DAC_Interp_Studies/README.md`).
 
 ## 9. What was tested
 
 MATLAB R2024b. Every `.m` file of the repository passes a syntax check. The scripts of the thesis that do not need Simulink were re-run from this repository with the captures of `data/` and reproduce its values: `gen_thesis_figs` (4-QAM, `iq_pilot.mat`: mean EVM 4.22 %, no bit errors), `pratic_demod` in both modes (4.22 % and 7.18 %), `gen_thesis_figs_4096`, `ifft_overflow_4096` (332 predicted symbols, 332 found), `channel_leo_static_fast`, `channel_leo_static`, `channel_dynamic_doppler` (4-QAM), the gain sweeps, `ila_dac_validation` in both modes, and the `Teo_Studies` scripts cited in the thesis. The Simulink pipelines were run from the MATLAB desktop of Model Composer 2025.1 (`run_sim_only_*`). Not re-run after the last changes: `doppler_frac_study`, `snr_sweep_study`, the 4096-QAM `channel_leo_static` / `channel_dynamic_doppler`, and `Viv_Studies/vivado_dac_validation` (its CSV is from the earlier build).
+
+Final build: `DAC_Interp_Studies/thesis_figs/gen_thesis_figs_v3c` (both modes), `timing_iteration_test`, `papr_v3c`, `ntn_doppler_v3c`, `acp_oob_v3c`, `interp2x_design_figs`, `interp2x_model_fig`, `temporizacao/maxfreq_check7`, `ILA/ila_interp2x_validation` (both modes) and `interp2x_mc/phase_test/ana_ila.py` were run from this repository and give the values of the thesis.

@@ -147,7 +147,7 @@ Xall = Xhat_multi(:);
 plot(real(Xall), imag(Xall), '.', 'Color', [0, 0.2, 0.5], 'MarkerSize', 2);
 ax = gca; ax.Color = 'w'; ax.XColor = 'k'; ax.YColor = 'k';
 grid on; ax.GridColor = [0.8, 0.8, 0.8]; ax.GridAlpha = 0.5;
-axis([-1.2 1.2 -1.2 1.2]); axis square;
+axis([-0.8 0.8 -0.8 0.8]); axis square;   % modulus normalization: corner points at +-0.7071
 xlabel('In-Phase (I)', 'FontName', 'Arial'); ylabel('Quadrature (Q)', 'FontName', 'Arial');
 exportgraphics(fig_export, otfs_figpath('reference_model', 'const_otfs_4096.pdf'), 'ContentType', 'image', 'Resolution', 600);
 
