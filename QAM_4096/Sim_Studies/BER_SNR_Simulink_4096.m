@@ -201,7 +201,7 @@ set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesLabelFontSizeMultiplier', 1, '
 figure('Name', 'BER: Theory vs Hardware (4096-QAM)', 'Color', 'w', 'Position', [100, 100, 700, 450]);
 semilogy(SNR_vec, berTeo_vec, '-o', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0, 0.2, 0.5], 'DisplayName', 'Theoretical (Floating-Point)');
 hold on;
-semilogy(SNR_vec, berHw_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980], 'DisplayName', 'Hardware (Fixed-Point)');
+semilogy(SNR_vec, berHw_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980], 'DisplayName', 'MC Implementation (Fixed-Point)');
 grid on;
 set(gca, 'XMinorGrid', 'on', 'YMinorGrid', 'on', 'GridLineStyle', ':');
 xlabel('SNR [dB]', 'FontWeight', 'normal');
@@ -215,7 +215,7 @@ exportgraphics(gcf, otfs_figpath('simulink', 'BER_theory_vs_hardware_4096.pdf'),
 figure('Name', 'EVM: Theory vs Hardware (4096-QAM)', 'Color', 'w', 'Position', [100, 100, 700, 450]);
 plot(SNR_vec, evmTeo_vec, '-o', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0, 0.2, 0.5], 'DisplayName', 'Theoretical (Floating-Point)');
 hold on;
-plot(SNR_vec, evmHw_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980], 'DisplayName', 'Hardware (Fixed-Point)');
+plot(SNR_vec, evmHw_vec, '-s', 'LineWidth', 2, 'MarkerSize', 6, 'Color', [0.8500 0.3250 0.0980], 'DisplayName', 'MC Implementation (Fixed-Point)');
 grid on;
 xlabel('SNR [dB]', 'FontWeight', 'normal');
 ylabel('EVM [%]', 'FontWeight', 'normal');
@@ -243,7 +243,7 @@ hold on;
 plot(real(Xhat_otfs_teo_plot(:)), imag(Xhat_otfs_teo_plot(:)), '.', ...
     'Color', [0.3010 0.7450 0.9330], 'MarkerSize', 6, 'DisplayName', 'Theoretical (Floating-Point)');
 plot(real(Xhat_otfs_sim_plot(:)), imag(Xhat_otfs_sim_plot(:)), '.', ...
-    'Color', [0, 0.2, 0.5], 'MarkerSize', 3, 'DisplayName', 'Hardware (Fixed-Point)');
+    'Color', [0, 0.2, 0.5], 'MarkerSize', 3, 'DisplayName', 'MC Implementation (Fixed-Point)');
 xline(0, '--', 'Color', [0.6 0.6 0.6], 'LineWidth', 0.5, 'HandleVisibility', 'off');
 yline(0, '--', 'Color', [0.6 0.6 0.6], 'LineWidth', 0.5, 'HandleVisibility', 'off');
 hold off;
@@ -274,7 +274,7 @@ if show_theory_cloud
         'Color', [0.3010 0.7450 0.9330], 'MarkerSize', 5, 'DisplayName', 'Theoretical (Floating-Point)');
 end
 plot(real(zoom_hw(in_win(zoom_hw))), imag(zoom_hw(in_win(zoom_hw))), '.', ...
-    'Color', [0, 0.2, 0.5], 'MarkerSize', 4, 'DisplayName', 'Hardware (Fixed-Point)');
+    'Color', [0, 0.2, 0.5], 'MarkerSize', 4, 'DisplayName', 'MC Implementation (Fixed-Point)');
 plot(LI(:), LQ(:), 'x', 'Color', [0.85 0 0], 'MarkerSize', 8, 'LineWidth', 1.8, 'DisplayName', 'Ideal constellation point');
 for kb = -2:2                                 % decision boundaries between adjacent points
     xline(kb * d_lvl, '--', 'Color', [0.7 0.7 0.7], 'LineWidth', 0.5, 'HandleVisibility', 'off');

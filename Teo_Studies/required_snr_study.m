@@ -176,7 +176,7 @@ FS = 14;  % single font size for tick numbers, axis labels and legends (change h
 set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesLabelFontSizeMultiplier', 1, 'DefaultLegendFontSize', FS);
 cols = lines(nS);
 
-figure('Color', 'w', 'Position', [100, 100, 760, 460]);
+figure('Color', 'w', 'Position', [100, 100, 560, 460]);   % printed at half the text width
 snr_th = min(snr_grid):0.25:max(snr_grid);
 semilogy(snr_th, Qf(sqrt(10.^(snr_th/10))), 'k-', 'LineWidth', 1.5, 'DisplayName', 'AWGN theory'); hold on;
 plotIdx = find(ismember(frac_shifts_pct, plot_shifts_pct));
@@ -187,16 +187,18 @@ end
 yline(target_ber, ':', 'Color', [0.4 0.4 0.4], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 grid on; xlabel('SNR [dB]','FontSize',18); ylabel('Bit Error Rate (BER)','FontSize',18);
 ylim([target_ber/100 0.1]); legend('Location', 'southeast','FontSize',13);
+set(get(gca, 'Toolbar'), 'Visible', 'off');   % keep the axes toolbar out of the exported figure
 exportgraphics(gcf, otfs_figpath('reference_model', 'required_snr_ber_curves.pdf'), 'ContentType', 'vector');
 %%
-figure('Color', 'w', 'Position', [100, 100, 760, 460]);
+figure('Color', 'w', 'Position', [100, 100, 560, 460]);
 plot(snr_th, 100 ./ sqrt(10.^(snr_th/10)), 'k-', 'LineWidth', 1.5, 'DisplayName', 'Noise-limited: 1/\surdSNR'); hold on;
 for si = plotIdx
     plot(curveSNR{si}, curveEVM{si}, '-s', 'Color', cols(si,:), 'LineWidth', 1.5, 'MarkerSize', 5, ...
         'DisplayName', sprintf('LEO, %.0f%% frac. Doppler', frac_shifts_pct(si)));
 end
-grid on; xlabel('SNR [dB]','FontSize',8); ylabel('EVM [%]','FontSize',18);
+grid on; xlabel('SNR [dB]','FontSize',18); ylabel('EVM [%]','FontSize',18);
 legend('Location', 'southeast','FontSize',13);
+set(get(gca, 'Toolbar'), 'Visible', 'off');
 exportgraphics(gcf, otfs_figpath('reference_model', 'required_snr_evm_curves.pdf'), 'ContentType', 'vector');
 %%
 figure('Color', 'w', 'Position', [100, 100, 640, 420]);
