@@ -5,3 +5,4 @@ data/uxa_captures/**/*.mat filter=lfs diff=lfs merge=lfs -text
 data/uxa_captures/*.mat filter=lfs diff=lfs merge=lfs -text
 *.m text eol=lf
 *.md text eol=lf
+captures_interp/**/*.mat filter=lfs diff=lfs merge=lfs -text

@@ -102,8 +102,8 @@ function [off, g, score] = alignToReference(s, ref)
 % Offset of the captured stream inside one period of the reference (circular cross-correlation), LS gain and
 % normalized match (1 = identical up to the gain).
     P = numel(ref); n = min(numel(s), P); x = zeros(P, 1); x(1:n) = s(1:n);
-    c = ifft(fft(x) .* conj(fft(ref)));          % c(k+1) = sum_m x(m) conj(ref(m-k))
-    [~, k] = max(abs(c)); off = k - 1;
+    c = ifft(fft(x) .* conj(fft(ref)));          % c(k+1) = sum_m x(m+k) conj(ref(m)): x starts at ref(-k)
+    [~, k] = max(abs(c)); off = mod(-(k - 1), P);
     r = ref(mod(off + (0:n-1).', P) + 1);
     g = real((r' * s(1:n)) / (r' * r));
     score = abs(r' * s(1:n)) / (norm(r) * norm(s(1:n)) + eps);
