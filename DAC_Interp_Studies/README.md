@@ -111,6 +111,7 @@ reset instants).
 | `gen_thesis_figs_v3c.m` | Demodulation of the final captures (`'4qam'` or `'4096'`): timing estimate and refinement, EVM and BER per block for 1 tap, 4 taps and the two-sided model, constellations, block detection, injection of the static LEO channel, and the summary table (192, 200 and 153.6 MS/s, attenuation 0 and 6 dB) |
 | `timing_iteration_test.m` | EVM along the capture with one timing estimate and with the refinement |
 | `acp_oob_v3c.m` | Predicted ACP of the 4096-QAM test stream and power beyond +-80.8 MHz in the captures |
+| `spectrum_checks.m` | Predicted ACP of the 4096-QAM stream with random symbols (origin of the asymmetry of the test stream), and the 1024 MSps captured spectrum against the PSD of the reference stream |
 | `papr_v3c.m` | CCDF of the instantaneous power of the data frames: captures, reference before and after the filter, random data and CP-OFDM (thesis figure of the PAPR) |
 | `ntn_doppler_v3c.m` | Static LEO channel with a common Doppler shift and with different shifts per path, on the 4-QAM capture and on the theoretical waveform |
 

@@ -207,7 +207,7 @@ These scripts analyse the captures of `data/uxa_captures/` (RF Data Converter at
 | `thesis_figs/interp2x_design_figs.m` | Responses of the chain with and without the PL filter, predicted emitted spectrum and ACPR of the test stream (`figures/qam4/interp2x/`) |
 | `interp2x_mc/` | Model Composer model of the filter (`interp2x_ip_v3c.slx`, 8 samples per 38.4 MHz cycle), its bit-exact checks against the MATLAB model, the exported IP core (`ip/IP_INTERP2X_V3C/`) and its HDL simulation (`phase_test/`); the scripts call `mc_env.m` to set up Model Composer |
 | `temporizacao/recetor_temporizacao.m` | Receiver of the final build: drift and offset estimated from the pilots and refined once, then the whole capture resampled once at the symbol instants (optionally cut to +-76.8 MHz for captures wider than 153.6 MS/s), 1 tap, 4 taps or two-sided channel model |
-| `thesis_figs/` | Figures and numbers of chapter 5 for the final build: demodulation (`gen_thesis_figs_v3c`), PAPR (`papr_v3c`), Doppler per path (`ntn_doppler_v3c`), ACP (`acp_oob_v3c`), model figure (`interp2x_model_fig`) |
+| `thesis_figs/` | Figures and numbers of chapter 5 for the final build: demodulation (`gen_thesis_figs_v3c`), PAPR (`papr_v3c`), Doppler per path (`ntn_doppler_v3c`), ACP (`acp_oob_v3c`, `spectrum_checks`), model figure (`interp2x_model_fig`) |
 
 See `DAC_Interp_Studies/README.md` for every script of the folder.
 
@@ -258,7 +258,7 @@ MATLAB R2024b. Every `.m` file of the repository passes a syntax check.
 **Final build (the results of the thesis).** Run from this repository with the captures of `captures_interp/` and the ILA exports of `data/ila_v3c/`, giving the values of the thesis:
 
 - `DAC_Interp_Studies/thesis_figs/gen_thesis_figs_v3c` in both modes: 4-QAM EVM of 1.34 / 1.16 / 0.98 % (1 tap / 4 taps / two-sided) with no bit errors in 1 015 808 bits; 4096-QAM 1.48 / 1.30 / 1.12 % (BER 1.1e-2 / 6.1e-3 / 2.6e-3); the LEO channel applied to the 4-QAM capture (13.4 % at 18 dB, no bit errors from 15 dB);
-- `timing_iteration_test`, `papr_v3c`, `ntn_doppler_v3c`, `acp_oob_v3c`, `interp2x_design_figs`, `interp2x_model_fig`, `temporizacao/maxfreq_check7` (1024 MSps: 4.78 % two-sided, no bit errors);
+- `timing_iteration_test`, `papr_v3c`, `ntn_doppler_v3c`, `acp_oob_v3c`, `spectrum_checks`, `interp2x_design_figs`, `interp2x_model_fig`, `temporizacao/maxfreq_check7` (1024 MSps: 4.78 % two-sided, no bit errors);
 - `ILA/ila_interp2x_validation` in both modes (0.0096 % / 0.0109 % for 4-QAM, 0.0219 % / 0.0222 % for 4096-QAM) and `interp2x_mc/phase_test/ana_ila.py`;
 - `Viv_Studies/vivado_interp2x_validation` (behavioural simulation of the complete datapath);
 - `Teo_Studies/required_snr_study` and `QAM_4096/Teo_Studies/required_snr_study_4096` (Tables 4.2 and 4.7 of the thesis, fixed seed);
