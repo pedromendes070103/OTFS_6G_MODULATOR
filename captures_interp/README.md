@@ -15,6 +15,10 @@ column vector (carrier 3.5 GHz unless noted, about 10 ms). They are stored with 
 | `V3C/4_QAM/iq_200.mat`, `V3C/4096_QAM/iq_200.mat` | 200 MS/s with an input attenuation of 6 dB (the noise of the analyzer limits the result) |
 | `V3C/4_QAM_MAX_FREQ/iq_1250newg15.mat`, `iq_1250newg2.mat` | 1024 MSps build (carrier 1.72 GHz), captured at 1.25 GS/s with the IF bandwidth at 1000 MHz, digital gain 1.5 and 2 |
 
+| `V3C/SESSAO_2026-10-30/4_QAM_MAX_FREQ/iq_768.mat` | 768 MSps build (carrier 1.72 GHz), captured at 960 MS/s with the IF bandwidth at 768 MHz, input attenuation 0 dB, digital gain 1.5 |
+| `V3C/SESSAO_2026-10-30/4_QAM_MAX_FREQ/*.png` | Analyzer screens of that build: channel power, ACPR with an offset of 768 MHz (`acp_768.png`) and 788 MHz (`acp_788.png`, `acp_788_nc.png` with the noise correction of the analyzer) |
+| `V3C/SESSAO_2026-10-30/4_QAM/*.png`, `4096_QAM/*.png` | Analyzer screens of the 153.6 MSps builds at 3.5 GHz: channel power, ACPR with an offset of 153.6 MHz (`acp_153.png`) and 157.6 MHz (`acp_157.png`, `acp_157_nc.png` with the noise correction of the analyzer) |
+
 Digital gain: 1.5 for 4-QAM and 2 for 4096-QAM, unless noted. The scripts that read these files are
 `DAC_Interp_Studies/thesis_figs/gen_thesis_figs_v3c.m` (and the other scripts of that folder) and
-`DAC_Interp_Studies/temporizacao/maxfreq_check7.m`.
+`DAC_Interp_Studies/temporizacao/maxfreq_check7.m` and `maxfreq_768.m`.
