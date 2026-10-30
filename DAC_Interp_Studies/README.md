@@ -100,6 +100,7 @@ reset instants).
 | `resample_at_symbols.m` | Resamples a capture at the symbol instants t_n = (n - tau(n))/153.6 MHz, with tau(n) = ppm*1e-6*n + tau0, by exact FFT interpolation, optionally limited to +-76.8 MHz |
 | `recetor_temporizacao.m` | The receiver of the thesis for the final build: timing estimated from the pilots, refined once on the resampled capture, one resampling of the original capture, then 1 tap, 4 taps or the two-sided model. Options `'model'`, `'cut'`, `'mod'` (`'4qam'` or `'4096'`), `'refine'` |
 | `maxfreq_check7.m` | The same receiver for the 1024 MSps build (symbol rate 1024 MSps, carrier 1.72 GHz, cut at +-512 MHz), with a two-sided model of -20..39 and of -40..80 taps and the in-situ SNR (thesis section 5.5.4) |
+| `maxfreq_768.m` | The same receiver for the 768 MSps build (symbol rate 768 MSps, carrier 1.72 GHz, cut at +-384 MHz, capture at 960 MS/s with the IF bandwidth at 768 MHz) |
 | `timing_study_real.m`, `timing_study_sim.m` | Correction of each block by a phase ramp against one resampling of the whole capture, on captures of the build without the filter and in simulation |
 
 ## `thesis_figs/`: figures and numbers of the thesis (final build)
@@ -112,6 +113,7 @@ reset instants).
 | `timing_iteration_test.m` | EVM along the capture with one timing estimate and with the refinement |
 | `acp_oob_v3c.m` | Predicted ACP of the 4096-QAM test stream and power beyond +-80.8 MHz in the captures |
 | `spectrum_checks.m` | Predicted ACP of the 4096-QAM stream with random symbols (origin of the asymmetry of the test stream), and the 1024 MSps captured spectrum against the PSD of the reference stream |
+| `spectrum_checks_768.m` | The 768 MSps captured spectrum against the PSD of the reference stream |
 | `papr_v3c.m` | CCDF of the instantaneous power of the data frames: captures, reference before and after the filter, random data and CP-OFDM (thesis figure of the PAPR) |
 | `ntn_doppler_v3c.m` | Static LEO channel with a common Doppler shift and with different shifts per path, on the 4-QAM capture and on the theoretical waveform |
 
