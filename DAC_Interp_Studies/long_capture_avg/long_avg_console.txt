@@ -1,0 +1,48 @@
+
+===== 4qam: 9600001 samples, 50.0 ms
+recetor_temporizacao (bilateral): EVM 0.98% (worst block 1.04%), 0 errors in 1015808 bits, drift -0.9364 ppm (first estimate -0.9411)
+RESULT 4qam first 10 ms: two-sided EVM 0.98%, 0 errors of 1015808, drift -0.9364 ppm (633 s)
+RESULT 4qam delay between repetitions (samples): [0 -71.658 -57.907 -63.81 -65.993 -62.665 -65.048] | slope -6.0410 ppm
+RESULT 4qam final drift -0.9364 ppm, residual delay spread 55.2973 samples
+RESULT 4qam non-repeating part of one repetition: SNR 26.9 dB (4.52% of the data frames)
+  repetition 1: correlation with the mean 0.991185
+  repetition 2: correlation with the mean 0.999704
+  repetition 3: correlation with the mean 0.999703
+  repetition 4: correlation with the mean 0.999703
+  repetition 5: correlation with the mean 0.999702
+  repetition 6: correlation with the mean 0.999702
+  repetition 7: correlation with the mean 0.999702
+RESULT 4qam n=1 1 tap     | EVM 1.391% (min 1.354, max 1.458) | BER 0.00e+00 (0 of 983040) | blocks 30 | in-situ SNR 41.7 dB
+RESULT 4qam n=1 4 taps    | EVM 1.155% (min 1.119, max 1.226) | BER 0.00e+00 (0 of 983040) | blocks 30 | in-situ SNR 41.7 dB
+RESULT 4qam n=1 two-sided | EVM 0.975% (min 0.930, max 1.046) | BER 0.00e+00 (0 of 983040) | blocks 30 | in-situ SNR 41.7 dB
+RESULT 4qam n=2 4 taps    | EVM 2.058% (min 0.944, max 34.800) | BER 3.25e-05 (33 of 1015808) | blocks 31 | in-situ SNR 44.0 dB
+RESULT 4qam n=2 two-sided | EVM 1.791% (min 0.650, max 34.803) | BER 3.25e-05 (33 of 1015808) | blocks 31 | in-situ SNR 44.0 dB
+RESULT 4qam n=4 4 taps    | EVM 1.273% (min 0.852, max 13.457) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 46.1 dB
+RESULT 4qam n=4 two-sided | EVM 0.912% (min 0.475, max 13.448) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 46.1 dB
+RESULT 4qam n=7 1 tap     | EVM 1.316% (min 1.106, max 7.069) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 47.4 dB
+RESULT 4qam n=7 4 taps    | EVM 1.032% (min 0.816, max 7.034) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 47.4 dB
+RESULT 4qam n=7 two-sided | EVM 0.597% (min 0.363, max 7.004) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 47.4 dB
+
+===== 4096: 9600001 samples, 50.0 ms
+recetor_temporizacao (bilateral): EVM 1.12% (worst block 1.16%), 15453 errors in 6094848 bits, drift -0.9377 ppm (first estimate -0.9523)
+RESULT 4096 first 10 ms: two-sided EVM 1.12%, 15453 errors of 6094848, drift -0.9377 ppm (161 s)
+RESULT 4096 delay between repetitions (samples): [0 42.51 19.624 62.405 41.57 56.271 20.135] | slope 3.5830 ppm
+RESULT 4096 final drift -0.9377 ppm, residual delay spread 34.6451 samples
+RESULT 4096 non-repeating part of one repetition: SNR 26.8 dB (4.56% of the data frames)
+  repetition 1: correlation with the mean 0.991408
+  repetition 2: correlation with the mean 0.999679
+  repetition 3: correlation with the mean 0.999679
+  repetition 4: correlation with the mean 0.999679
+  repetition 5: correlation with the mean 0.999679
+  repetition 6: correlation with the mean 0.999679
+  repetition 7: correlation with the mean 0.999679
+RESULT 4096 n=1 1 tap     | EVM 4.248% (min 1.496, max 86.053) | BER 2.70e-02 (164261 of 6094848) | blocks 31 | in-situ SNR 39.7 dB
+RESULT 4096 n=1 4 taps    | EVM 4.027% (min 1.265, max 86.052) | BER 2.07e-02 (126441 of 6094848) | blocks 31 | in-situ SNR 39.7 dB
+RESULT 4096 n=1 two-sided | EVM 3.855% (min 1.081, max 86.051) | BER 1.74e-02 (106301 of 6094848) | blocks 31 | in-situ SNR 39.7 dB
+RESULT 4096 n=2 4 taps    | EVM 2.402% (min 1.025, max 43.017) | BER 1.39e-02 (84768 of 6094848) | blocks 31 | in-situ SNR 42.4 dB
+RESULT 4096 n=2 two-sided | EVM 2.157% (min 0.772, max 43.028) | BER 1.26e-02 (76555 of 6094848) | blocks 31 | in-situ SNR 42.4 dB
+RESULT 4096 n=4 4 taps    | EVM 1.568% (min 0.881, max 21.525) | BER 1.02e-02 (62290 of 6094848) | blocks 31 | in-situ SNR 44.5 dB
+RESULT 4096 n=4 two-sided | EVM 1.251% (min 0.557, max 21.520) | BER 9.90e-03 (60358 of 6094848) | blocks 31 | in-situ SNR 44.5 dB
+RESULT 4096 n=7 1 tap     | EVM 1.516% (min 1.136, max 12.344) | BER 1.05e-02 (64268 of 6094848) | blocks 31 | in-situ SNR 46.2 dB
+RESULT 4096 n=7 4 taps    | EVM 1.198% (min 0.816, max 12.329) | BER 7.78e-03 (47407 of 6094848) | blocks 31 | in-situ SNR 46.2 dB
+RESULT 4096 n=7 two-sided | EVM 0.830% (min 0.434, max 12.333) | BER 7.71e-03 (46961 of 6094848) | blocks 31 | in-situ SNR 46.2 dB

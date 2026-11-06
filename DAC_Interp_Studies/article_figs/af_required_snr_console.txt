@@ -1,0 +1,173 @@
+Nominal Doppler bin: 9
+
+Step 1-2: BER target 1e-05 -> needs Es/N0 = 12.60 dB in plain AWGN (theory).
+
+--- Fractional Doppler 0% ---
+  SNR  8.0 dB | BER 8.12e-03 | EVM 38.57% | 1 frames
+  SNR  9.0 dB | BER 3.51e-03 | EVM 35.21% | 1 frames
+  SNR 10.0 dB | BER 1.39e-03 | EVM 31.83% | 2 frames
+  SNR 11.0 dB | BER 3.89e-04 | EVM 28.70% | 4 frames
+  SNR 12.0 dB | BER 8.98e-05 | EVM 25.84% | 17 frames
+  SNR 13.0 dB | BER 1.35e-05 | EVM 23.22% | 113 frames
+  SNR 14.0 dB | BER 1.53e-06 | EVM 20.84% | 200 frames
+
+--- Fractional Doppler 2% ---
+  SNR  8.0 dB | BER 9.55e-03 | EVM 39.46% | 1 frames
+  SNR  9.0 dB | BER 3.14e-03 | EVM 35.16% | 1 frames
+  SNR 10.0 dB | BER 1.50e-03 | EVM 31.93% | 2 frames
+  SNR 11.0 dB | BER 5.39e-04 | EVM 28.83% | 3 frames
+  SNR 12.0 dB | BER 9.92e-05 | EVM 25.97% | 16 frames
+  SNR 13.0 dB | BER 1.73e-05 | EVM 23.47% | 88 frames
+  SNR 14.0 dB | BER 2.44e-06 | EVM 21.13% | 200 frames
+
+--- Fractional Doppler 4% ---
+  SNR  8.0 dB | BER 1.13e-02 | EVM 39.92% | 1 frames
+  SNR  9.0 dB | BER 4.06e-03 | EVM 35.61% | 1 frames
+  SNR 10.0 dB | BER 1.98e-03 | EVM 32.61% | 1 frames
+  SNR 11.0 dB | BER 5.70e-04 | EVM 29.41% | 3 frames
+  SNR 12.0 dB | BER 1.32e-04 | EVM 26.72% | 12 frames
+  SNR 13.0 dB | BER 2.99e-05 | EVM 24.22% | 51 frames
+  SNR 14.0 dB | BER 4.58e-06 | EVM 21.93% | 200 frames
+
+--- Fractional Doppler 6% ---
+  SNR  8.0 dB | BER 1.22e-02 | EVM 40.56% | 1 frames
+  SNR  9.0 dB | BER 6.23e-03 | EVM 36.73% | 1 frames
+  SNR 10.0 dB | BER 2.08e-03 | EVM 33.00% | 1 frames
+  SNR 11.0 dB | BER 8.54e-04 | EVM 30.38% | 2 frames
+  SNR 12.0 dB | BER 1.98e-04 | EVM 27.62% | 8 frames
+  SNR 13.0 dB | BER 4.45e-05 | EVM 24.89% | 35 frames
+  SNR 14.0 dB | BER 4.43e-06 | EVM 22.27% | 200 frames
+
+--- Fractional Doppler 8% ---
+  SNR  8.0 dB | BER 1.35e-02 | EVM 41.40% | 1 frames
+  SNR  9.0 dB | BER 7.39e-03 | EVM 37.86% | 1 frames
+  SNR 10.0 dB | BER 2.75e-03 | EVM 34.52% | 1 frames
+  SNR 11.0 dB | BER 8.70e-04 | EVM 30.33% | 2 frames
+  SNR 12.0 dB | BER 2.54e-04 | EVM 27.35% | 6 frames
+  SNR 13.0 dB | BER 5.88e-05 | EVM 25.19% | 27 frames
+  SNR 14.0 dB | BER 1.09e-05 | EVM 22.96% | 140 frames
+  SNR 15.0 dB | BER 9.16e-07 | EVM 21.02% | 200 frames
+
+--- Fractional Doppler 10% ---
+  SNR  8.0 dB | BER 1.54e-02 | EVM 42.37% | 1 frames
+  SNR  9.0 dB | BER 6.50e-03 | EVM 37.61% | 1 frames
+  SNR 10.0 dB | BER 2.69e-03 | EVM 33.84% | 1 frames
+  SNR 11.0 dB | BER 1.11e-03 | EVM 31.05% | 2 frames
+  SNR 12.0 dB | BER 2.85e-04 | EVM 28.19% | 6 frames
+  SNR 13.0 dB | BER 8.48e-05 | EVM 26.07% | 18 frames
+  SNR 14.0 dB | BER 2.24e-05 | EVM 23.72% | 68 frames
+  SNR 15.0 dB | BER 4.58e-06 | EVM 21.86% | 200 frames
+
+--- Fractional Doppler 12% ---
+  SNR  8.0 dB | BER 1.27e-02 | EVM 40.97% | 1 frames
+  SNR  9.0 dB | BER 7.14e-03 | EVM 37.87% | 1 frames
+  SNR 10.0 dB | BER 2.66e-03 | EVM 34.40% | 1 frames
+  SNR 11.0 dB | BER 1.56e-03 | EVM 31.28% | 1 frames
+  SNR 12.0 dB | BER 5.39e-04 | EVM 29.52% | 3 frames
+  SNR 13.0 dB | BER 1.29e-04 | EVM 26.68% | 13 frames
+  SNR 14.0 dB | BER 3.11e-05 | EVM 24.46% | 49 frames
+  SNR 15.0 dB | BER 6.87e-06 | EVM 22.56% | 200 frames
+
+--- Fractional Doppler 14% ---
+  SNR  8.0 dB | BER 1.62e-02 | EVM 42.31% | 1 frames
+  SNR  9.0 dB | BER 7.20e-03 | EVM 38.14% | 1 frames
+  SNR 10.0 dB | BER 3.78e-03 | EVM 35.54% | 1 frames
+  SNR 11.0 dB | BER 1.72e-03 | EVM 32.30% | 2 frames
+  SNR 12.0 dB | BER 5.90e-04 | EVM 29.45% | 3 frames
+  SNR 13.0 dB | BER 2.44e-04 | EVM 27.28% | 7 frames
+  SNR 14.0 dB | BER 4.77e-05 | EVM 25.20% | 32 frames
+  SNR 15.0 dB | BER 1.66e-05 | EVM 23.36% | 92 frames
+  SNR 16.0 dB | BER 3.05e-06 | EVM 21.91% | 200 frames
+
+--- Fractional Doppler 20% ---
+  SNR  8.0 dB | BER 1.67e-02 | EVM 42.71% | 1 frames
+  SNR  9.0 dB | BER 8.88e-03 | EVM 39.35% | 1 frames
+  SNR 10.0 dB | BER 6.53e-03 | EVM 37.82% | 1 frames
+  SNR 11.0 dB | BER 2.99e-03 | EVM 34.69% | 1 frames
+  SNR 12.0 dB | BER 1.40e-03 | EVM 32.16% | 2 frames
+  SNR 13.0 dB | BER 5.80e-04 | EVM 29.54% | 3 frames
+  SNR 14.0 dB | BER 2.44e-04 | EVM 27.89% | 7 frames
+  SNR 15.0 dB | BER 6.63e-05 | EVM 25.85% | 23 frames
+  SNR 16.0 dB | BER 4.02e-05 | EVM 24.58% | 38 frames
+  SNR 17.0 dB | BER 1.35e-05 | EVM 23.42% | 113 frames
+  SNR 18.0 dB | BER 7.02e-06 | EVM 22.48% | 200 frames
+
+--- Fractional Doppler 30% ---
+  SNR  8.0 dB | BER 2.86e-02 | EVM 46.99% | 1 frames
+  SNR  9.0 dB | BER 1.77e-02 | EVM 43.22% | 1 frames
+  SNR 10.0 dB | BER 1.21e-02 | EVM 41.20% | 1 frames
+  SNR 11.0 dB | BER 1.09e-02 | EVM 41.53% | 1 frames
+  SNR 12.0 dB | BER 5.80e-03 | EVM 37.54% | 1 frames
+  SNR 13.0 dB | BER 2.96e-03 | EVM 32.93% | 1 frames
+  SNR 14.0 dB | BER 1.68e-03 | EVM 31.84% | 1 frames
+  SNR 15.0 dB | BER 2.15e-03 | EVM 31.63% | 2 frames
+  SNR 16.0 dB | BER 2.32e-03 | EVM 30.69% | 1 frames
+  SNR 17.0 dB | BER 1.25e-03 | EVM 30.16% | 2 frames
+  SNR 18.0 dB | BER 7.63e-04 | EVM 28.94% | 2 frames
+  SNR 19.0 dB | BER 7.12e-04 | EVM 28.51% | 3 frames
+  SNR 20.0 dB | BER 6.00e-04 | EVM 28.20% | 3 frames
+  SNR 21.0 dB | BER 6.61e-04 | EVM 27.88% | 3 frames
+  SNR 22.0 dB | BER 2.35e-04 | EVM 26.62% | 7 frames
+  SNR 23.0 dB | BER 6.10e-04 | EVM 28.08% | 3 frames
+  SNR 24.0 dB | BER 2.40e-04 | EVM 27.40% | 7 frames
+  SNR 25.0 dB | BER 5.19e-04 | EVM 28.09% | 3 frames
+  SNR 26.0 dB | BER 2.06e-04 | EVM 26.57% | 8 frames
+
+--- Fractional Doppler 40% ---
+  SNR  8.0 dB | BER 4.46e-02 | EVM 52.68% | 1 frames
+  SNR  9.0 dB | BER 3.34e-02 | EVM 48.79% | 1 frames
+  SNR 10.0 dB | BER 2.40e-02 | EVM 46.15% | 1 frames
+  SNR 11.0 dB | BER 1.75e-02 | EVM 44.20% | 1 frames
+  SNR 12.0 dB | BER 1.52e-02 | EVM 42.79% | 1 frames
+  SNR 13.0 dB | BER 1.42e-02 | EVM 41.80% | 1 frames
+  SNR 14.0 dB | BER 1.08e-02 | EVM 40.02% | 1 frames
+  SNR 15.0 dB | BER 7.48e-03 | EVM 36.68% | 1 frames
+  SNR 16.0 dB | BER 6.62e-03 | EVM 35.02% | 1 frames
+  SNR 17.0 dB | BER 6.01e-03 | EVM 34.65% | 1 frames
+  SNR 18.0 dB | BER 4.39e-03 | EVM 32.21% | 1 frames
+  SNR 19.0 dB | BER 3.75e-03 | EVM 31.57% | 1 frames
+  SNR 20.0 dB | BER 4.73e-03 | EVM 31.98% | 1 frames
+  SNR 21.0 dB | BER 4.61e-03 | EVM 31.82% | 1 frames
+  SNR 22.0 dB | BER 6.35e-03 | EVM 34.16% | 1 frames
+  SNR 23.0 dB | BER 5.34e-03 | EVM 33.33% | 1 frames
+  SNR 24.0 dB | BER 6.44e-03 | EVM 35.01% | 1 frames
+  SNR 25.0 dB | BER 5.95e-03 | EVM 33.38% | 1 frames
+  SNR 26.0 dB | BER 5.46e-03 | EVM 32.96% | 1 frames
+
+--- Fractional Doppler 50% ---
+  SNR  8.0 dB | BER 3.49e-02 | EVM 48.67% | 1 frames
+  SNR  9.0 dB | BER 3.51e-02 | EVM 49.26% | 1 frames
+  SNR 10.0 dB | BER 3.20e-02 | EVM 49.14% | 1 frames
+  SNR 11.0 dB | BER 3.04e-02 | EVM 48.19% | 1 frames
+  SNR 12.0 dB | BER 2.24e-02 | EVM 43.65% | 1 frames
+  SNR 13.0 dB | BER 2.94e-02 | EVM 47.02% | 1 frames
+  SNR 14.0 dB | BER 2.59e-02 | EVM 46.00% | 1 frames
+  SNR 15.0 dB | BER 3.00e-02 | EVM 48.61% | 1 frames
+  SNR 16.0 dB | BER 1.08e-02 | EVM 37.44% | 1 frames
+  SNR 17.0 dB | BER 1.71e-02 | EVM 41.50% | 1 frames
+  SNR 18.0 dB | BER 6.84e-03 | EVM 33.62% | 1 frames
+  SNR 19.0 dB | BER 6.53e-03 | EVM 33.36% | 1 frames
+  SNR 20.0 dB | BER 8.03e-03 | EVM 34.49% | 1 frames
+  SNR 21.0 dB | BER 6.93e-03 | EVM 33.31% | 1 frames
+  SNR 22.0 dB | BER 4.97e-03 | EVM 31.47% | 1 frames
+  SNR 23.0 dB | BER 6.04e-03 | EVM 31.75% | 1 frames
+  SNR 24.0 dB | BER 5.52e-03 | EVM 31.75% | 1 frames
+  SNR 25.0 dB | BER 6.44e-03 | EVM 32.65% | 1 frames
+  SNR 26.0 dB | BER 4.64e-03 | EVM 30.43% | 1 frames
+
+=========== Required SNR for BER = 1e-05 ===========
+ Frac. Doppler     Required SNR      Penalty vs AWGN
+            0%      13.14 dB            0.54 dB
+            2%      13.28 dB            0.68 dB
+            4%      13.58 dB            0.99 dB
+            6%      13.65 dB            1.05 dB
+            8%      14.03 dB            1.44 dB
+           10%      14.51 dB            1.91 dB
+           12%      14.75 dB            2.15 dB
+           14%      15.30 dB            2.70 dB
+           20%      17.46 dB            4.86 dB
+           30%    > 26.00 dB           13.40 dB
+           40%    > 26.00 dB           13.40 dB
+           50%    > 26.00 dB           13.40 dB
+AWGN theory: 12.60 dB
+NOTE: ">" means the target was not reached inside snr_grid; extend snr_grid.

@@ -1,0 +1,53 @@
+{Arrays have incompatible sizes for this operation.
+
+            w = ib(j) + (1:B); e(j, k) = sum(abs(C(w, k) - R).^2) / sum(abs(R(w)).^2);
+                                                             ^
+} 
+
+===== 4qam: error of each repetition against the mean of the others, per block (dB)
+  rep 1: worst block 1 at -1.4 dB, median -37.7 dB
+  rep 2: worst block 15 at -37.4 dB, median -37.7 dB
+  rep 3: worst block 22 at -37.2 dB, median -37.7 dB
+  rep 4: worst block 22 at -37.4 dB, median -37.7 dB
+  rep 5: worst block 3 at -37.4 dB, median -37.7 dB
+  rep 6: worst block 7 at -37.2 dB, median -37.7 dB
+  rep 7: worst block 31 at -37.4 dB, median -37.7 dB
+  bad stretch of repetition 1: samples 1 to 13951 of 1095168 (13951 samples)
+RESULT 4qam non-repeating part of one repetition: SNR 40.8 dB (0.91% of the data frames)
+  repetition 2: correlation with the mean 0.999941
+  repetition 3: correlation with the mean 0.999941
+  repetition 4: correlation with the mean 0.999941
+  repetition 5: correlation with the mean 0.999941
+  repetition 6: correlation with the mean 0.999940
+  repetition 7: correlation with the mean 0.999940
+RESULT 4qam n=1 two-sided | EVM 0.964% (min 0.914, max 1.025) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 41.5 dB
+RESULT 4qam n=1 4 taps    | EVM 1.154% (min 1.120, max 1.208) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 41.5 dB
+RESULT 4qam n=2 two-sided | EVM 0.684% (min 0.646, max 0.725) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 43.9 dB
+RESULT 4qam n=4 two-sided | EVM 0.500% (min 0.477, max 0.554) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 46.1 dB
+RESULT 4qam n=6 two-sided | EVM 0.413% (min 0.392, max 0.467) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 47.0 dB
+RESULT 4qam n=6 4 taps    | EVM 0.849% (min 0.835, max 0.871) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 47.0 dB
+RESULT 4qam n=6 1 tap     | EVM 1.135% (min 1.117, max 1.149) | BER 0.00e+00 (0 of 1015808) | blocks 31 | in-situ SNR 47.0 dB
+
+===== 4096: error of each repetition against the mean of the others, per block (dB)
+  rep 1: worst block 1 at -1.5 dB, median -36.1 dB
+  rep 2: worst block 3 at -35.6 dB, median -36.0 dB
+  rep 3: worst block 28 at -35.6 dB, median -35.9 dB
+  rep 4: worst block 3 at -35.7 dB, median -35.9 dB
+  rep 5: worst block 5 at -35.7 dB, median -35.9 dB
+  rep 6: worst block 31 at -35.7 dB, median -35.9 dB
+  rep 7: worst block 31 at -35.7 dB, median -35.9 dB
+  bad stretch of repetition 1: samples 1 to 13957 of 1095168 (13957 samples)
+RESULT 4096 non-repeating part of one repetition: SNR 39.0 dB (1.12% of the data frames)
+  repetition 2: correlation with the mean 0.999912
+  repetition 3: correlation with the mean 0.999911
+  repetition 4: correlation with the mean 0.999911
+  repetition 5: correlation with the mean 0.999911
+  repetition 6: correlation with the mean 0.999911
+  repetition 7: correlation with the mean 0.999911
+RESULT 4096 n=1 two-sided | EVM 1.113% (min 1.067, max 1.154) | BER 2.48e-03 (15129 of 6094848) | blocks 31 | in-situ SNR 39.7 dB
+RESULT 4096 n=1 4 taps    | EVM 1.294% (min 1.272, max 1.327) | BER 5.93e-03 (36135 of 6094848) | blocks 31 | in-situ SNR 39.7 dB
+RESULT 4096 n=2 two-sided | EVM 0.800% (min 0.772, max 0.870) | BER 1.21e-04 (736 of 6094848) | blocks 31 | in-situ SNR 42.2 dB
+RESULT 4096 n=4 two-sided | EVM 0.577% (min 0.559, max 0.669) | BER 9.84e-07 (6 of 6094848) | blocks 31 | in-situ SNR 44.6 dB
+RESULT 4096 n=6 two-sided | EVM 0.481% (min 0.463, max 0.576) | BER 0.00e+00 (0 of 6094848) | blocks 31 | in-situ SNR 45.8 dB
+RESULT 4096 n=6 4 taps    | EVM 0.845% (min 0.831, max 0.897) | BER 1.28e-04 (781 of 6094848) | blocks 31 | in-situ SNR 45.8 dB
+RESULT 4096 n=6 1 tap     | EVM 1.169% (min 1.149, max 1.221) | BER 3.20e-03 (19488 of 6094848) | blocks 31 | in-situ SNR 45.8 dB

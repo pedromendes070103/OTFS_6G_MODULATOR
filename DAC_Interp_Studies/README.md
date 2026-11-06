@@ -117,6 +117,26 @@ reset instants).
 | `papr_v3c.m` | CCDF of the instantaneous power of the data frames: captures, reference before and after the filter, random data and CP-OFDM (thesis figure of the PAPR) |
 | `ntn_doppler_v3c.m` | Static LEO channel with a common Doppler shift and with different shifts per path, on the 4-QAM capture and on the theoretical waveform |
 
+## `long_capture_avg/`: coherent average of the 50 ms captures
+
+The 50 ms captures of `captures_interp/V3C/SESSAO_2026-10-30/<mod>/iq_192_long.mat` (192 MS/s, IF 153.6 MHz) hold seven repetitions of the 31-block sequence. Averaging the repetitions coherently separates what repeats (transmitter, chain, receiver model) from the noise of the measurement (thesis section 5, coherent average of longer captures). The averages are written to the current folder, and the console output of each run is in `*_console.txt`.
+
+| Script | What it does |
+|---|---|
+| `long_avg.m` | Timing estimated on the first 10 ms with the receiver of the thesis and refined over the whole capture; one resampling at the symbol instants, cut into repetitions, phase alignment and average of 1, 2, 4 and all repetitions; each average goes through the receiver. Saves `avg_<mod>.mat` |
+| `long_avg2.m` | From `avg_<mod>.mat`: the first repetition starts with about 17 000 samples with almost no signal (start of the analyzer record), so the average is repeated with repetitions 2 to 7. With 6 repetitions, 4096-QAM gives an EVM of 0.48 % and no errors in 6 094 848 bits (two-sided model) |
+
+## `article_figs/`: figures of the article
+
+Copies of the receiver and study scripts, left unchanged in their own folders, that draw the figures of the article at their printed size.
+
+| Script | What it produces |
+|---|---|
+| `af_symbols.m` | Equalized symbols of the loopback captures (`'4qam'`, `'4096'`) and, for 4-QAM, of the static LEO channel at 18 dB on the capture and on the theoretical waveform (`af_symbols_<mod>.mat`) |
+| `af_required_snr.m` | BER and EVM curves with fractional Doppler, as `Teo_Studies/required_snr_study.m` (`af_required_snr.mat`); long run time |
+| `af_plots.m` | Constellation and LEO BER/EVM figures from the files above and from the log of `thesis_figs/ntn_doppler_v3c.m` (run it first) |
+| `af_interp_zoom.m` | Response of the transmit interpolation chain at the edge of the band |
+
 The ILA captures of the final build and their analysis are in `data/ila_v3c/` and `ILA/ila_interp2x_validation.m`.
 
 ## Known details

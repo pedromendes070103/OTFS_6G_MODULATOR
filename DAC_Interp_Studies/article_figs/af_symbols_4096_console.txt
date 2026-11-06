@@ -1,0 +1,1 @@
+RESULT 4096 loopback | 4 taps | EVM 1.30% | BER 6.08e-03 (37083 of 6094848 bits) | 31 blocks

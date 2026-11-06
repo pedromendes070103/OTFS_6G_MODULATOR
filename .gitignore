@@ -107,6 +107,8 @@ captures_interp/V3C/SESSAO_2026-10-30/4_QAM/*
 captures_interp/V3C/SESSAO_2026-10-30/4096_QAM/*
 !captures_interp/V3C/SESSAO_2026-10-30/4_QAM/*.png
 !captures_interp/V3C/SESSAO_2026-10-30/4096_QAM/*.png
+!captures_interp/V3C/SESSAO_2026-10-30/4_QAM/iq_192_long.mat
+!captures_interp/V3C/SESSAO_2026-10-30/4096_QAM/iq_192_long.mat
 !captures_interp/V3C/4_QAM/iq_200.mat
 !captures_interp/V3C/4096_QAM/iq_200.mat
 !captures_interp/V3C/4_QAM_MAX_FREQ/iq_1250newg15.mat
