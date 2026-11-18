@@ -115,7 +115,7 @@ reset instants).
 | `spectrum_checks.m` | Predicted ACP of the 4096-QAM stream with random symbols (origin of the asymmetry of the test stream), and the 1024 MSps captured spectrum against the PSD of the reference stream |
 | `spectrum_checks_768.m` | The 768 MSps captured spectrum against the PSD of the reference stream |
 | `papr_v3c.m` | CCDF of the instantaneous power of the data frames: captures, reference before and after the filter, random data and CP-OFDM (thesis figure of the PAPR) |
-| `ntn_doppler_v3c.m` | Static LEO channel with a common Doppler shift and with different shifts per path, on the 4-QAM capture and on the theoretical waveform |
+| `ntn_doppler_v3c.m` | Static LEO channel with a common Doppler shift and with different shifts per path (integer bins, terminal at 500 km/h), on the 4-QAM capture and on the theoretical waveform |
 
 ## `long_capture_avg/`: coherent average of the 50 ms captures
 
@@ -128,7 +128,7 @@ The 50 ms captures of `captures_interp/V3C/SESSAO_2026-10-30/<mod>/iq_192_long.m
 
 ## `article_figs/`: figures of the article
 
-Copies of the receiver and study scripts, left unchanged in their own folders, that draw the figures of the article at their printed size.
+Copies of the receiver and study scripts, left unchanged in their own folders, that draw the figures of the article at their printed size, and the comparison of OTFS and OFDM in scenarios with a different Doppler shift per path.
 
 | Script | What it produces |
 |---|---|
@@ -136,6 +136,9 @@ Copies of the receiver and study scripts, left unchanged in their own folders, t
 | `af_required_snr.m` | BER and EVM curves with fractional Doppler, as `Teo_Studies/required_snr_study.m` (`af_required_snr.mat`); long run time |
 | `af_plots.m` | Constellation and LEO BER/EVM figures from the files above and from the log of `thesis_figs/ntn_doppler_v3c.m` (run it first) |
 | `af_interp_zoom.m` | Response of the transmit interpolation chain at the edge of the band |
+| `leo_otfs_vs_ofdm_scenarios.m` | OTFS and OFDM on the same grid (512 subcarriers of 300 kHz for OFDM, one-tap equalizer with a denoised estimate) in scenarios with a different Doppler shift per path: city with and without pre-compensation, train at 500 km/h, moving reflectors, terminal on an aircraft at 28 GHz, integer bins and Doppler spread; BER and EVM at 18 dB (`leo_otfs_vs_ofdm_scenarios_console.txt`); thesis section 4.1.4 |
+| `leo_otfs_vs_ofdm_snr.m` | BER and EVM against SNR for four of those scenarios (`leo_otfs_vs_ofdm_snr.mat`, `_console.txt`) and the figure `otfs_vs_ofdm_scenarios.pdf`; long run time |
+| `ntn_scenarios_capture.m` | Copy of `thesis_figs/ntn_doppler_v3c.m` with the scenarios that are physical at 3.5 GHz (reference, train, moving reflectors, Doppler spread), on the 4-QAM capture and on the theoretical waveform (`ntn_scenarios_capture.mat`, `_console.txt`) |
 
 The ILA captures of the final build and their analysis are in `data/ila_v3c/` and `ILA/ila_interp2x_validation.m`.
 
