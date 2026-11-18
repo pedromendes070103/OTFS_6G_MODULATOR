@@ -1,0 +1,28 @@
+RESULT S0b | city, pre-compensated      | SNR 10 dB | OTFS BER 1.42e-03 (1866 err) EVM 31.86 % | OFDM BER 4.81e-03 (6300 err) EVM 34.84 %
+RESULT S0b | city, pre-compensated      | SNR 12 dB | OTFS BER 7.32e-05 (96 err) EVM 25.75 % | OFDM BER 8.84e-04 (1159 err) EVM 28.18 %
+RESULT S0b | city, pre-compensated      | SNR 14 dB | OTFS BER 7.63e-07 (1 err) EVM 20.76 % | OFDM BER 7.63e-05 (100 err) EVM 22.64 %
+RESULT S0b | city, pre-compensated      | SNR 16 dB | OTFS BER 0.00e+00 (0 err) EVM 16.66 % | OFDM BER 3.81e-06 (5 err) EVM 18.07 %
+RESULT S0b | city, pre-compensated      | SNR 18 dB | OTFS BER 0.00e+00 (0 err) EVM 13.29 % | OFDM BER 0.00e+00 (0 err) EVM 14.38 %
+RESULT S0b | city, pre-compensated      | SNR 20 dB | OTFS BER 0.00e+00 (0 err) EVM 10.62 % | OFDM BER 0.00e+00 (0 err) EVM 11.45 %
+RESULT S0b | city, pre-compensated      | SNR 24 dB | OTFS BER 0.00e+00 (0 err) EVM 6.72 % | OFDM BER 0.00e+00 (0 err) EVM 7.24 %
+RESULT S1 | train, 500 km/h            | SNR 10 dB | OTFS BER 3.49e-03 (4571 err) EVM 34.76 % | OFDM BER 5.33e-03 (6989 err) EVM 34.95 %
+RESULT S1 | train, 500 km/h            | SNR 12 dB | OTFS BER 4.35e-04 (570 err) EVM 28.96 % | OFDM BER 1.17e-03 (1535 err) EVM 28.27 %
+RESULT S1 | train, 500 km/h            | SNR 14 dB | OTFS BER 3.13e-05 (41 err) EVM 24.22 % | OFDM BER 1.43e-04 (187 err) EVM 22.71 %
+RESULT S1 | train, 500 km/h            | SNR 16 dB | OTFS BER 7.63e-07 (1 err) EVM 20.70 % | OFDM BER 9.16e-06 (12 err) EVM 18.14 %
+RESULT S1 | train, 500 km/h            | SNR 18 dB | OTFS BER 0.00e+00 (0 err) EVM 18.31 % | OFDM BER 7.63e-07 (1 err) EVM 14.48 %
+RESULT S1 | train, 500 km/h            | SNR 20 dB | OTFS BER 0.00e+00 (0 err) EVM 16.34 % | OFDM BER 0.00e+00 (0 err) EVM 11.55 %
+RESULT S1 | train, 500 km/h            | SNR 24 dB | OTFS BER 0.00e+00 (0 err) EVM 14.24 % | OFDM BER 0.00e+00 (0 err) EVM 7.34 %
+RESULT S3 | aircraft terminal, 28 GHz  | SNR 10 dB | OTFS BER 2.57e-03 (3370 err) EVM 33.73 % | OFDM BER 6.72e-03 (8804 err) EVM 36.06 %
+RESULT S3 | aircraft terminal, 28 GHz  | SNR 12 dB | OTFS BER 2.73e-04 (358 err) EVM 27.80 % | OFDM BER 2.18e-03 (2858 err) EVM 29.85 %
+RESULT S3 | aircraft terminal, 28 GHz  | SNR 14 dB | OTFS BER 1.07e-05 (14 err) EVM 23.07 % | OFDM BER 5.96e-04 (781 err) EVM 24.74 %
+RESULT S3 | aircraft terminal, 28 GHz  | SNR 16 dB | OTFS BER 0.00e+00 (0 err) EVM 19.55 % | OFDM BER 1.38e-04 (181 err) EVM 20.66 %
+RESULT S3 | aircraft terminal, 28 GHz  | SNR 18 dB | OTFS BER 0.00e+00 (0 err) EVM 16.80 % | OFDM BER 4.04e-05 (53 err) EVM 17.59 %
+RESULT S3 | aircraft terminal, 28 GHz  | SNR 20 dB | OTFS BER 0.00e+00 (0 err) EVM 14.69 % | OFDM BER 4.58e-06 (6 err) EVM 15.27 %
+RESULT S3 | aircraft terminal, 28 GHz  | SNR 24 dB | OTFS BER 0.00e+00 (0 err) EVM 12.20 % | OFDM BER 0.00e+00 (0 err) EVM 12.42 %
+RESULT S4 | train, Doppler spread      | SNR 10 dB | OTFS BER 4.15e-03 (5444 err) EVM 35.20 % | OFDM BER 7.72e-03 (10123 err) EVM 35.51 %
+RESULT S4 | train, Doppler spread      | SNR 12 dB | OTFS BER 6.42e-04 (842 err) EVM 29.26 % | OFDM BER 2.49e-03 (3263 err) EVM 28.78 %
+RESULT S4 | train, Doppler spread      | SNR 14 dB | OTFS BER 5.04e-05 (66 err) EVM 24.36 % | OFDM BER 4.49e-04 (589 err) EVM 22.71 %
+RESULT S4 | train, Doppler spread      | SNR 16 dB | OTFS BER 5.34e-06 (7 err) EVM 21.16 % | OFDM BER 1.11e-04 (146 err) EVM 18.24 %
+RESULT S4 | train, Doppler spread      | SNR 18 dB | OTFS BER 0.00e+00 (0 err) EVM 18.44 % | OFDM BER 6.94e-05 (91 err) EVM 14.54 %
+RESULT S4 | train, Doppler spread      | SNR 20 dB | OTFS BER 0.00e+00 (0 err) EVM 17.07 % | OFDM BER 1.07e-05 (14 err) EVM 11.80 %
+RESULT S4 | train, Doppler spread      | SNR 24 dB | OTFS BER 0.00e+00 (0 err) EVM 15.05 % | OFDM BER 0.00e+00 (0 err) EVM 7.41 %

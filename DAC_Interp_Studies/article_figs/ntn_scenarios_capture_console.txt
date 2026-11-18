@@ -1,0 +1,73 @@
+RESULT receiver check | 4 taps | EVM 1.16% | BER 0.00e+00 | 31 blocks
+RESULT hardware | reference | common 9 bins | differential (kHz): [0 0 0 0] | spread +-0.00 kHz
+RESULT hardware | reference | SNR 10 dB | EVM  31.87% | BER 1.43e-03 (1449 errors in 1015808 bits) | taps 3.9
+RESULT hardware | reference | SNR 13 dB | EVM  23.25% | BER 1.38e-05 (14 errors in 1015808 bits) | taps 4.0
+RESULT hardware | reference | SNR 15 dB | EVM  18.67% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | reference | SNR 18 dB | EVM  13.45% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | reference | SNR 20 dB | EVM  10.79% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | reference | SNR 25 dB | EVM   6.34% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | reference | SNR 30 dB | EVM   3.98% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | reference | SNR 40 dB | EVM   2.36% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | reference | common 9 bins | differential (kHz): [0 0 0 0] | spread +-0.00 kHz
+RESULT theory | reference | SNR 10 dB | EVM  31.88% | BER 1.46e-03 (1484 errors in 1015808 bits) | taps 3.9
+RESULT theory | reference | SNR 13 dB | EVM  23.24% | BER 1.38e-05 (14 errors in 1015808 bits) | taps 4.0
+RESULT theory | reference | SNR 15 dB | EVM  18.68% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | reference | SNR 18 dB | EVM  13.41% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | reference | SNR 20 dB | EVM  10.76% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | reference | SNR 25 dB | EVM   6.22% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | reference | SNR 30 dB | EVM   3.77% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | reference | SNR 40 dB | EVM   1.98% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | train     | common 9 bins | differential (kHz): [0.81 1.62 0 -1.62] | spread +-0.00 kHz
+RESULT hardware | train     | SNR 10 dB | EVM  34.78% | BER 3.43e-03 (3489 errors in 1015808 bits) | taps 5.5
+RESULT hardware | train     | SNR 13 dB | EVM  26.59% | BER 1.48e-04 (150 errors in 1015808 bits) | taps 6.9
+RESULT hardware | train     | SNR 15 dB | EVM  22.34% | BER 8.86e-06 (9 errors in 1015808 bits) | taps 7.9
+RESULT hardware | train     | SNR 18 dB | EVM  18.30% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.6
+RESULT hardware | train     | SNR 20 dB | EVM  16.48% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.6
+RESULT hardware | train     | SNR 25 dB | EVM  14.11% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.4
+RESULT hardware | train     | SNR 30 dB | EVM  13.33% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.2
+RESULT hardware | train     | SNR 40 dB | EVM  12.96% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.2
+RESULT theory | train     | common 9 bins | differential (kHz): [0.81 1.62 0 -1.62] | spread +-0.00 kHz
+RESULT theory | train     | SNR 10 dB | EVM  34.81% | BER 3.56e-03 (3612 errors in 1015808 bits) | taps 5.5
+RESULT theory | train     | SNR 13 dB | EVM  26.62% | BER 1.38e-04 (140 errors in 1015808 bits) | taps 6.9
+RESULT theory | train     | SNR 15 dB | EVM  22.37% | BER 4.92e-06 (5 errors in 1015808 bits) | taps 7.8
+RESULT theory | train     | SNR 18 dB | EVM  18.35% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.6
+RESULT theory | train     | SNR 20 dB | EVM  16.47% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.6
+RESULT theory | train     | SNR 25 dB | EVM  14.04% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.5
+RESULT theory | train     | SNR 30 dB | EVM  13.23% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.3
+RESULT theory | train     | SNR 40 dB | EVM  12.93% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 7.0
+RESULT hardware | scene     | common 9 bins | differential (kHz): [0 0 0.44 -3.15] | spread +-0.00 kHz
+RESULT hardware | scene     | SNR 10 dB | EVM  32.76% | BER 1.93e-03 (1962 errors in 1015808 bits) | taps 3.3
+RESULT hardware | scene     | SNR 13 dB | EVM  24.16% | BER 3.25e-05 (33 errors in 1015808 bits) | taps 4.1
+RESULT hardware | scene     | SNR 15 dB | EVM  19.61% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.3
+RESULT hardware | scene     | SNR 18 dB | EVM  14.77% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.1
+RESULT hardware | scene     | SNR 20 dB | EVM  12.43% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.1
+RESULT hardware | scene     | SNR 25 dB | EVM   8.89% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | scene     | SNR 30 dB | EVM   7.36% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | scene     | SNR 40 dB | EVM   6.63% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | scene     | common 9 bins | differential (kHz): [0 0 0.44 -3.15] | spread +-0.00 kHz
+RESULT theory | scene     | SNR 10 dB | EVM  32.67% | BER 1.90e-03 (1928 errors in 1015808 bits) | taps 3.5
+RESULT theory | scene     | SNR 13 dB | EVM  24.07% | BER 2.46e-05 (25 errors in 1015808 bits) | taps 4.1
+RESULT theory | scene     | SNR 15 dB | EVM  19.59% | BER 9.84e-07 (1 errors in 1015808 bits) | taps 4.3
+RESULT theory | scene     | SNR 18 dB | EVM  14.65% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.3
+RESULT theory | scene     | SNR 20 dB | EVM  12.36% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.1
+RESULT theory | scene     | SNR 25 dB | EVM   8.79% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | scene     | SNR 30 dB | EVM   7.28% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT theory | scene     | SNR 40 dB | EVM   6.52% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 4.0
+RESULT hardware | spread    | common 9 bins | differential (kHz): [0 0 0 0] | spread +-1.62 kHz
+RESULT hardware | spread    | SNR 10 dB | EVM  35.20% | BER 4.36e-03 (4427 errors in 1015808 bits) | taps 4.7
+RESULT hardware | spread    | SNR 13 dB | EVM  26.35% | BER 1.30e-04 (132 errors in 1015808 bits) | taps 6.0
+RESULT hardware | spread    | SNR 15 dB | EVM  22.70% | BER 8.86e-06 (9 errors in 1015808 bits) | taps 6.7
+RESULT hardware | spread    | SNR 18 dB | EVM  18.97% | BER 9.84e-07 (1 errors in 1015808 bits) | taps 6.5
+RESULT hardware | spread    | SNR 20 dB | EVM  16.93% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.4
+RESULT hardware | spread    | SNR 25 dB | EVM  15.44% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.2
+RESULT hardware | spread    | SNR 30 dB | EVM  14.16% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.0
+RESULT hardware | spread    | SNR 40 dB | EVM  13.64% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.3
+RESULT theory | spread    | common 9 bins | differential (kHz): [0 0 0 0] | spread +-1.62 kHz
+RESULT theory | spread    | SNR 10 dB | EVM  34.85% | BER 3.96e-03 (4023 errors in 1015808 bits) | taps 5.1
+RESULT theory | spread    | SNR 13 dB | EVM  26.23% | BER 1.11e-04 (113 errors in 1015808 bits) | taps 6.1
+RESULT theory | spread    | SNR 15 dB | EVM  22.66% | BER 1.28e-05 (13 errors in 1015808 bits) | taps 6.7
+RESULT theory | spread    | SNR 18 dB | EVM  18.78% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.6
+RESULT theory | spread    | SNR 20 dB | EVM  16.83% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.4
+RESULT theory | spread    | SNR 25 dB | EVM  15.25% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.3
+RESULT theory | spread    | SNR 30 dB | EVM  14.00% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.1
+RESULT theory | spread    | SNR 40 dB | EVM  13.74% | BER 0.00e+00 (0 errors in 1015808 bits) | taps 6.0
