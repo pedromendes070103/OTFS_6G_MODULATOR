@@ -15,7 +15,7 @@ namespace eval ::xilinx::dsp::planaheaddriver {
 	set FPGAClockPeriod 26.0417
 	set GenerateTestBench 0
 	set HDLLanguage {vhdl}
-	set IPOOCCacheRootPath {C:/Users/pedro/AppData/Local/Xilinx/Sysgen/SysgenVivado/win64.o/ip}
+	set IPOOCCacheRootPath [file join $::env(LOCALAPPDATA) Xilinx/Sysgen/SysgenVivado/win64.o/ip]
 	set IP_Auto_Infer {1}
 	set IP_Categories_Text {Vitis Model Composer}
 	set IP_Common_Repos {0}
