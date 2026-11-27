@@ -1,10 +1,10 @@
 % LEO channel scenarios applied to the 4-QAM capture, for the article (one column, two panels stacked,
 % same size and style as leo_ber_evm_art.pdf of af_plots.m).
 %   Data: ntn_scenarios_capture.log (ntn_scenarios_capture.m) and af_required_snr.mat (af_required_snr.m).
-%   Output: C:\Tese_Latex\artigo\figs_novas\leo_scenarios_art.pdf
+%   Output: <repo>/figures/article/leo_scenarios_art.pdf
 clear; close all;
 here = fileparts(mfilename('fullpath'));
-outDir = 'C:\Tese_Latex\artigo\figs_novas';
+outDir = fullfile(fileparts(fileparts(here)), 'figures', 'article');
 if ~exist(outDir, 'dir'), mkdir(outDir); end
 FS = 8; cw = 8.4;
 set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesFontName', 'Arial', 'DefaultTextFontName', 'Arial', ...

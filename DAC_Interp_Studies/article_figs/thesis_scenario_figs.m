@@ -1,8 +1,8 @@
-% Thesis figures of the scenario study (18/11), drawn from saved results:
+% Thesis figures of the scenario study, drawn from saved results (written to <repo>/figures/qam4/uxa_v3c):
 %  1) otfs_vs_ofdm_scenarios.pdf: BER against SNR, OTFS (solid) and OFDM (dashed), from leo_otfs_vs_ofdm_snr.mat
 %  2) UXA_LEO_scenarios_v3c.pdf: BER and EVM against SNR of the four 3.5 GHz scenarios injected on the capture,
 %     from ntn_scenarios_capture.log, with the simulated fractional-Doppler curves (af_required_snr.mat)
-here = fileparts(mfilename('fullpath')); outd = 'C:\Tese_Latex\atual_overleaf\figs';
+here = fileparts(mfilename('fullpath')); outd = fullfile(fileparts(fileparts(here)), 'figures', 'qam4', 'uxa_v3c'); if ~exist(outd, 'dir'), mkdir(outd); end
 FS = 10; set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesFontName', 'Arial', 'DefaultTextFontName', 'Arial');
 % ---- 1
 L = load(fullfile(here, 'leo_otfs_vs_ofdm_snr.mat'));

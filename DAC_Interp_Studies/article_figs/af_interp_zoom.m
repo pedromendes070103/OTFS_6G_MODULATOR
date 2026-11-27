@@ -1,12 +1,12 @@
 % Response of the transmit interpolation chain at the edge of the band, for the article: a lower version of
 % interp2x_response_zoom.pdf of thesis_figs/interp2x_design_figs.m (left unchanged), whose filter part is copied here.
 % The figure is drawn at its printed size (one column, 8.4 cm wide) with an 8 pt font.
-% Output: C:\Tese_Latex\artigo\otfs_rfsoc_article\figs\interp2x_response_zoom_art.pdf
+% Output: <repo>/figures/article/interp2x_response_zoom_art.pdf
 clear; close all;
 otfs_here = fileparts(mfilename('fullpath')); if isempty(otfs_here), otfs_here = pwd; end
 while ~isfile(fullfile(otfs_here, 'setup_otfs.m')) && ~strcmp(fileparts(otfs_here), otfs_here), otfs_here = fileparts(otfs_here); end
 addpath(otfs_here); setup_otfs('qam4'); repo = otfs_here; clear otfs_here
-outDir = 'C:\Tese_Latex\artigo\otfs_rfsoc_article\figs';
+outDir = fullfile(repo, 'figures', 'article'); if ~exist(outDir, 'dir'), mkdir(outDir); end
 
 fin = 153.6e6; fpl = 2*fin;
 [fir1c, fir2, fir34] = pg269_dac_filters();

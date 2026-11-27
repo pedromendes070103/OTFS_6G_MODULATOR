@@ -1,7 +1,7 @@
 % Figures of the article, drawn at their printed size with an 8 pt font, from
 %   af_symbols_4qam.mat, af_symbols_4096.mat (af_symbols.m), af_required_snr.mat (af_required_snr.m) and
 %   ../thesis_figs/ntn_doppler_v3c.log (thesis_figs/ntn_doppler_v3c.m).
-% Output in C:\Tese_Latex\artigo\otfs_rfsoc_article\figs:
+% Output in <repo>/figures/article:
 %   const_loopback_art.pdf  - equalized loopback constellations, 4-QAM and the whole 4096-QAM (one column);
 %   const_three_art.pdf     - the same two and the LEO channel at 18 dB, capture over theory (two columns);
 %   leo_ber_evm_art.pdf     - BER (simulated curves with fractional Doppler, capture points) and EVM (capture and
@@ -9,7 +9,7 @@
 %   leo_ber_evm_wide_art.pdf - the same two panels side by side (two columns).
 clear; close all;
 here = fileparts(mfilename('fullpath'));
-outDir = 'C:\Tese_Latex\artigo\otfs_rfsoc_article\figs';
+outDir = fullfile(fileparts(fileparts(here)), 'figures', 'article'); if ~exist(outDir, 'dir'), mkdir(outDir); end
 FS = 8; cw = 8.4; tw = 17.4;
 set(groot, 'DefaultAxesFontSize', FS, 'DefaultAxesFontName', 'Arial', 'DefaultTextFontName', 'Arial', ...
     'DefaultAxesLabelFontSizeMultiplier', 1, 'DefaultAxesTitleFontSizeMultiplier', 1, 'DefaultLegendFontSize', FS - 1);
